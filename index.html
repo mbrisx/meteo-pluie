@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pluie : modèles météo</title>
+<meta name="theme-color" content="#1b62c6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b62c6'/%3E%3Cpath d='M32 12C24 24 18 31 18 39a14 14 0 0 0 28 0c0-8-6-15-14-27z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme et factuel, le bureau du prévisionniste
+   IDEA: le carnet du pluviomètre accroché dans la remise
+   PICTURE: une colonne-pluviomètre par jour, remplie selon la médiane des modèles
+   COLOUR and TYPE: fond blanc, bleus de pluie, ocre pour le vent ; Rubik
+   LAYOUT: titre + réglages, verdict, pluviomètres, grille des modèles, ensembles */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c151e);--ink:light-dark(#12202d,#e3eaf2);--mute:light-dark(#5a6775,#8d9bab);--line:light-dark(#e2e7ed,#223140);--panel:light-dark(#eef3f8,#132130);--rain:light-dark(#1b62c6,#3f8ae8);--deep:light-dark(#0a2d66,#a9cdff);--dry:light-dark(#a86a12,#e2a84d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;padding-bottom:4px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:600}
+.sub,.note{color:var(--mute);font-size:14px;margin:6px 0 0;max-width:75ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:500}
+button.pri{background:var(--rain);border-color:var(--rain);color:#fff}
+:focus-visible{outline:3px solid var(--rain);outline-offset:2px}
+#other{display:none;gap:8px;flex-wrap:wrap;width:100%}
+#other.on{display:flex}
+#other input{width:9em}#other #q{width:14em}
+#hits{display:flex;gap:6px;flex-wrap:wrap;width:100%;font-size:14px;color:var(--mute)}
+#status{font-size:14px;color:var(--mute);min-height:22px}
+#status.err{color:#c0392b}
+.verdict{font-size:clamp(20px,2.6vw,28px);line-height:1.3;font-weight:500;max-width:52ch;margin:0 0 18px;text-wrap:balance}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 16px}
+.kpi b{display:block;font-size:clamp(22px,2.8vw,30px);line-height:1.15;font-weight:600}
+.kpi span{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.gauges{display:grid;gap:6px;margin-top:22px;padding-bottom:4px}
+.g{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.35}
+.g .mm{font-weight:600;font-size:17px}
+.tube{position:relative;width:100%;max-width:56px;height:170px;margin:4px 0 6px;border-radius:8px;background:var(--panel);overflow:hidden}
+.fill{position:absolute;left:0;right:0;bottom:0;transition:height .5s ease-out}
+.rng{position:absolute;left:50%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--deep);opacity:.5}
+.g .d{font-weight:500;font-size:14px;white-space:nowrap}
+.g .p{color:var(--mute);white-space:nowrap}
+.g .w{color:var(--dry);font-weight:500;white-space:nowrap}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--rain)}
+table{border-collapse:separate;border-spacing:2px;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin-top:10px}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-radius:4px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
+thead th{font-weight:500;color:var(--mute);font-size:13px}
+tbody tr:last-child td{border-top:1px solid var(--line);font-weight:600}
+td small{display:block;font-size:12px;opacity:.75;font-weight:400}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.seg button{border:0;border-radius:0;min-width:72px}
+.seg button[aria-pressed=true]{background:var(--rain);color:#fff}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer p{max-width:80ch}
+footer a{color:var(--rain)}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div><h1 id="title">Pluie à Kfar Eldad</h1><p class="sub" id="meta">Comparaison des modèles météo, données Open-Meteo</p></div>
+ <div class="ctrl">
+  <select id="loc" aria-label="Lieu"></select>
+  <select id="days" aria-label="Horizon"><option value="7">7 jours</option><option value="10">10 jours</option><option value="14">14 jours</option></select>
+  <button id="refresh" class="pri" type="button">Actualiser</button>
+ </div>
+ <form id="other" aria-label="Autre lieu">
+  <input id="q" placeholder="Nom de lieu" aria-label="Nom de lieu">
+  <button type="submit">Chercher</button>
+  <input id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude">
+  <input id="lon" inputmode="decimal" placeholder="Longitude" aria-label="Longitude">
+  <button type="button" id="useLL">Utiliser</button>
+  <div id="hits" role="status"></div>
+ </form>
+</header>
+
+<section class="band" style="padding-top:14px">
+ <div id="status" role="status">Chargement des modèles…</div>
+ <p class="verdict" id="verdict"></p>
+ <div class="kpis" id="kpis"></div>
+ <div class="scroll"><div class="gauges" id="gauges"></div></div>
+ <div class="legend">
+  <span><i></i>Chiffre et remplissage : médiane des modèles en mm (bleu plus foncé = plus de chance d'avoir 5 mm ou plus)</span>
+  <span><i style="width:3px;background:var(--deep);opacity:.5"></i>Trait : du modèle le plus sec au plus humide</span>
+  <span>% : chance de pluie (1 mm ou plus), moyenne des ensembles</span>
+ </div>
+</section>
+
+<section class="band">
+ <h2>Modèle par modèle</h2>
+ <p class="note">Pluie prévue par jour (mm) par chaque modèle. Un tiret : au-delà de la portée du modèle. Le total indique le nombre de jours couverts quand il est incomplet.</p>
+ <div class="scroll"><table id="det"></table></div>
+</section>
+
+<section class="band">
+ <h2>Probabilités des ensembles</h2>
+ <p class="note">Part des variantes de chaque ensemble qui donnent au moins ce cumul dans la journée. Petit chiffre : médiane des variantes en mm. Dernière colonne : cumul médian sur la période, avec la fourchette 10 % à 90 %.</p>
+ <div class="seg" id="seg" role="group" aria-label="Seuil de pluie"></div>
+ <div class="scroll"><table id="ens"></table></div>
+</section>
+
+<footer class="band">
+ <div class="ctrl"><button id="copy" type="button">Copier le résumé</button><span id="copied" role="status"></span></div>
+ <p>Lecture : chaque modèle déterministe donne un scénario. Un ensemble lance le même modèle 21 à 51 fois avec des conditions de départ légèrement différentes, ce qui donne une probabilité. Quand ECMWF ENS et GFS ENS concordent, la prévision est solide.</p>
+ <p>La maille des modèles (9 à 25 km) lisse le passage rapide des collines au désert de Judée : à l'est de la ligne de partage des eaux, les cumuls réels sont souvent un peu plus faibles que prévu.</p>
+ <p>Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA.</p>
+</footer>
+
+<script>
+{
+const MODELS=[["ecmwf_ifs025","ECMWF IFS"],["ecmwf_aifs025_single","ECMWF AIFS (IA)"],["gfs_seamless","GFS (USA)"],["icon_seamless","ICON (Allemagne)"],["meteofrance_seamless","Météo-France"],["ukmo_seamless","UKMO (UK)"],["gem_seamless","GEM (Canada)"],["jma_seamless","JMA (Japon)"]];
+const ENS=[["ecmwf_ifs025","ECMWF ENS"],["gfs025","GFS ENS"],["icon_seamless","ICON EPS"],["gem_global","GEM ENS"]];
+const PRESETS=[{n:"Kfar Eldad",lat:31.6539,lon:35.2508},{n:"Jérusalem",lat:31.7784,lon:35.2354},{n:"Alon Shvut",lat:31.6553,lon:35.1258},{n:"Tel Aviv",lat:32.0853,lon:34.7818}];
+const TH=[1,5,10,20];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=v=>v==null||!isFinite(v)?"–":v<9.95?(Math.round(v*10)/10).toLocaleString("fr-FR"):String(Math.round(v));
+const pct=p=>p==null?"–":Math.round(p*100)+" %";
+const med=a=>{const s=a.filter(v=>v!=null).sort((x,y)=>x-y);if(!s.length)return null;const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const qt=(s,p)=>s[Math.round(p*(s.length-1))];
+const share=(s,t)=>s.filter(v=>v>=t).length/s.length;
+const dayLbl=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});
+const tint=x=>`background:color-mix(in srgb,var(--rain) ${Math.round(x*100)}%,transparent)${x>.5?";color:#fff":""}`;
+const st={loc:PRESETS[0],days:10,th:5,R:null};
+try{const s=JSON.parse(localStorage.getItem("pluie-loc")||"null");if(s&&s.n&&isFinite(s.lat)&&isFinite(s.lon))st.loc=s;const d=+localStorage.getItem("pluie-days");if([7,10,14].includes(d))st.days=d}catch(e){}
+const save=()=>{try{localStorage.setItem("pluie-loc",JSON.stringify(st.loc));localStorage.setItem("pluie-days",String(st.days))}catch(e){}};
+
+async function getDet(loc,days){
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&models=${MODELS.map(m=>m[0]).join(",")}&timezone=auto&forecast_days=${days}`;
+ const j=await (await fetch(u)).json();
+ if(j.error||!j.daily)throw new Error(j.reason||"réponse vide");
+ const d=j.daily,g=(k,m)=>d[k+"_"+m]||d.time.map(()=>null);
+ return {time:d.time,elev:j.elevation,m:MODELS.map(([k,n])=>({k,n,p:g("precipitation_sum",k).map(v=>v==null?null:Math.max(0,v)),tx:g("temperature_2m_max",k),tn:g("temperature_2m_min",k),gu:g("wind_gusts_10m_max",k)})).filter(m=>m.p.some(v=>v!=null))};
+}
+
+async function getEns(loc,days,T){
+ return Promise.all(ENS.map(async([k,n])=>{
+  const e={k,n,members:0,byDay:T.map(()=>null),tot:[],cov:0};
+  try{
+   const j=await (await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${loc.lat}&longitude=${loc.lon}&hourly=precipitation&models=${k}&timezone=auto&forecast_days=${days}`)).json();
+   if(j.error||!j.hourly)return e;
+   const h=j.hourly,keys=Object.keys(h).filter(x=>x.startsWith("precipitation"));
+   if(!keys.length)return e;
+   const ref=h[keys[0]];let last=-1;ref.forEach((v,i)=>{if(v!=null)last=i});
+   const idx=T.map(d=>{const a=[];h.time.forEach((t,i)=>{if(t.startsWith(d))a.push(i)});return a});
+   const ok=idx.map(a=>a.length>0&&a[a.length-1]-5<=last);
+   const mat=keys.map(key=>idx.map((a,di)=>{if(!ok[di])return null;let s=0;for(const i of a)s+=h[key][i]||0;return s}));
+   e.members=keys.length;e.cov=ok.filter(Boolean).length;
+   e.byDay=T.map((_,di)=>ok[di]?mat.map(r=>r[di]).sort((x,y)=>x-y):null);
+   e.tot=mat.map(r=>r.reduce((a,v)=>a+(v||0),0)).sort((x,y)=>x-y);
+  }catch(err){}
+  return e;
+ }));
+}
+
+function compute(det,ens){
+ const T=det.time;
+ const days=T.map((t,i)=>{
+  const vals=det.m.map(m=>m.p[i]).filter(v=>v!=null),pr={};
+  for(const th of TH){const ps=ens.map(e=>e.byDay[i]).filter(Boolean).map(s=>share(s,th));pr[th]=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null}
+  return {t,med:med(vals),min:vals.length?Math.min(...vals):null,max:vals.length?Math.max(...vals):null,n:vals.length,pr,
+   tx:med(det.m.map(m=>m.tx[i])),tn:med(det.m.map(m=>m.tn[i])),gu:med(det.m.map(m=>m.gu[i]))};
+ });
+ const tots=det.m.filter(m=>m.p.every(v=>v!=null)).map(m=>m.p.reduce((a,b)=>a+b,0));
+ const runs=[];let cur=null;
+ days.forEach((d,i)=>{const on=d.pr[1]!=null?d.pr[1]>=.5:(d.med||0)>=1;if(on){if(cur)cur.b=i;else cur={a:i,b:i}}else if(cur){runs.push(cur);cur=null}});
+ if(cur)runs.push(cur);
+ runs.forEach(r=>{r.sum=days.slice(r.a,r.b+1).reduce((s,d)=>s+(d.med||0),0)});
+ const ep=runs.sort((x,y)=>y.sum-x.sum)[0]||null;
+ let agree=null;
+ if(ep){
+  ep.vals=det.m.filter(m=>m.p.slice(ep.a,ep.b+1).every(v=>v!=null)).map(m=>m.p.slice(ep.a,ep.b+1).reduce((a,b)=>a+b,0));
+  ep.med=ep.vals.length?med(ep.vals):ep.sum;
+  if(ep.vals.length>2){const k=ep.vals.filter(v=>Math.abs(v-ep.med)<=Math.max(.5*ep.med,2)).length,r=k/ep.vals.length;agree={k,n:ep.vals.length,lvl:r>=.7?"bon":r>=.4?"moyen":"faible"}}
+ }
+ return {days,tots,ep,agree};
+}
+
+function verdictText(R){
+ const {days,ep,agree}=R;
+ if(!ep)return `Pas de pluie significative attendue sur les ${days.length} prochains jours.`;
+ const a=dayLbl(days[ep.a].t),b=dayLbl(days[ep.b].t),span=ep.a===ep.b?`le ${a}`:`du ${a} au ${b}`,v=ep.med;
+ const w=v<5?"faible":v<20?"modérée":v<50?"abondante":"très abondante";
+ let s=`Pluie probable ${span}, ${w} : environ ${fmt(v)} mm sur l'épisode (médiane des modèles)`;
+ if(ep.vals.length>1)s+=`, entre ${fmt(Math.min(...ep.vals))} et ${fmt(Math.max(...ep.vals))} mm selon le modèle`;
+ s+=".";
+ if(agree&&agree.lvl==="faible")s+=" Les modèles divergent nettement sur les quantités.";
+ return s;
+}
+
+function render(){
+ const R=st.R,{days,ep,agree,tots}=R,n=days.length;
+ $("#verdict").textContent=verdictText(R);
+ const k=[];
+ if(tots.length)k.push([`${fmt(med(tots))} mm`,`cumul sur ${n} jours, de ${fmt(Math.min(...tots))} à ${fmt(Math.max(...tots))} mm selon ${tots.length} modèles`]);
+ if(ep)k.push([ep.a===ep.b?dayLbl(days[ep.a].t):`${dayLbl(days[ep.a].t)} → ${dayLbl(days[ep.b].t)}`,"épisode principal"]);
+ const wet=days.reduce((b,d)=>(d.med||0)>(b.med||0)?d:b,days[0]);
+ if(wet&&(wet.med||0)>=1)k.push([`${fmt(wet.med)} mm`,`jour le plus arrosé : ${dayLbl(wet.t)}${wet.pr[10]!=null?`, ${pct(wet.pr[10])} de chance de 10 mm ou plus`:""}`]);
+ if(agree)k.push([`Accord ${agree.lvl}`,`${agree.k} modèles sur ${agree.n} proches de la médiane de l'épisode`]);
+ $("#kpis").innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+ const top=Math.max(10,...days.map(d=>d.max||0));
+ const G=$("#gauges");G.style.gridTemplateColumns=`repeat(${n},minmax(50px,1fr))`;
+ G.innerHTML=days.map(d=>{
+  const h=(d.med||0)/top*100,lo=(d.min||0)/top*100,hi=(d.max||0)/top*100,p5=d.pr[5];
+  const col=`color-mix(in srgb,var(--rain) ${Math.round(30+70*(p5==null?.5:p5))}%,var(--panel))`;
+  return `<div class="g"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(`${fmt(d.min)} à ${fmt(d.max)} mm selon ${d.n} modèles`)}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>1&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(dayLbl(d.t))}</span><span class="p">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`${Math.round(d.tn)}° / ${Math.round(d.tx)}°`}</span>${d.gu>=50?`<span class="w">rafales ${Math.round(d.gu)}</span>`:""}</div>`;
+ }).join("");
+ const head=`<thead><tr><th>Modèle</th>${days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>Total</th></tr></thead>`;
+ $("#det").innerHTML=head+"<tbody>"+R.det.m.map(m=>{
+  const cov=m.p.filter(v=>v!=null).length,tot=m.p.reduce((a,v)=>a+(v||0),0);
+  return `<tr><td>${esc(m.n)}</td>${m.p.map(v=>`<td style="${v==null?"":tint(Math.min(1,v/20)*.9)}">${fmt(v)}</td>`).join("")}<td><b>${fmt(tot)}</b>${cov<n?`<small>${cov} j</small>`:""}</td></tr>`;
+ }).join("")+`<tr><td>Médiane</td>${days.map(d=>`<td>${fmt(d.med)}</td>`).join("")}<td>${tots.length?fmt(med(tots)):"–"}</td></tr></tbody>`;
+ renderEns();
+}
+
+function renderEns(){
+ const R=st.R;if(!R)return;
+ $("#seg").innerHTML=TH.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===st.th}">≥ ${t} mm</button>`).join("");
+ const head=`<thead><tr><th>Ensemble</th>${R.days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>Cumul</th></tr></thead>`;
+ const rows=R.ens.filter(e=>e.members).map(e=>`<tr><td>${esc(e.n)}<small>${e.members} variantes</small></td>${e.byDay.map(s=>{if(!s)return"<td>–</td>";const p=share(s,st.th);return `<td style="${tint(p*.85)}">${pct(p)}<small>${fmt(med(s))}</small></td>`}).join("")}<td>${e.tot.length?`<b>${fmt(qt(e.tot,.5))}</b><small>${fmt(qt(e.tot,.1))} à ${fmt(qt(e.tot,.9))}${e.cov<R.days.length?`, ${e.cov} j`:""}</small>`:"–"}</td></tr>`).join("");
+ $("#ens").innerHTML=head+"<tbody>"+rows+`<tr><td>Moyenne</td>${R.days.map(d=>`<td>${pct(d.pr[st.th])}</td>`).join("")}<td></td></tr></tbody>`;
+}
+$("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.th=+b.dataset.t;renderEns()});
+
+let seq=0;
+async function load(){
+ const my=++seq;$("#title").textContent=`Pluie à ${st.loc.n}`;document.title=`Pluie à ${st.loc.n}`;
+ const S=$("#status");S.className="";S.textContent="Chargement des modèles…";
+ try{
+  const det=await getDet(st.loc,st.days);if(my!==seq)return;
+  S.textContent="Chargement des ensembles…";
+  const ens=await getEns(st.loc,st.days,det.time);if(my!==seq)return;
+  st.R={det,ens,...compute(det,ens)};render();
+  S.textContent="";
+  $("#meta").textContent=`${det.m.length} modèles et ${ens.filter(e=>e.members).length} ensembles, maille à ${Math.round(det.elev)} m, mis à jour à ${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`;
+ }catch(e){if(my!==seq)return;S.className="err";S.textContent=`Impossible de charger les prévisions (${e.message||"réseau"}). Vérifie la connexion puis Actualiser.`}
+}
+
+let opts=[];
+function fillLoc(){
+ opts=[...PRESETS];if(!PRESETS.some(p=>p.lat===st.loc.lat&&p.lon===st.loc.lon))opts.push(st.loc);
+ $("#loc").innerHTML=opts.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("")+`<option value="other">Autre lieu…</option>`;
+ $("#loc").value=String(opts.findIndex(p=>p.lat===st.loc.lat&&p.lon===st.loc.lon));
+}
+function setLoc(l){st.loc=l;save();$("#other").classList.remove("on");$("#hits").textContent="";fillLoc();load()}
+$("#loc").addEventListener("change",e=>{const v=e.target.value;if(v==="other"){$("#other").classList.add("on");$("#q").focus();return}$("#other").classList.remove("on");setLoc(opts[+v])});
+$("#days").value=String(st.days);
+$("#days").addEventListener("change",e=>{st.days=+e.target.value;save();load()});
+$("#refresh").addEventListener("click",load);
+$("#other").addEventListener("submit",async e=>{
+ e.preventDefault();const name=$("#q").value.trim();if(!name)return;const H=$("#hits");H.textContent="Recherche…";
+ try{
+  const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=6&language=fr`)).json();
+  const r=j.results||[];if(!r.length){H.textContent="Aucun résultat : entre plutôt la latitude et la longitude.";return}
+  H.innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}${x.admin1?", "+esc(x.admin1):""}${x.country_code?" ("+esc(x.country_code)+")":""}</button>`).join("");
+  H.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const x=r[+b.dataset.i];setLoc({n:x.name,lat:x.latitude,lon:x.longitude})}));
+ }catch(err){H.textContent="Recherche impossible pour le moment."}
+});
+$("#useLL").addEventListener("click",()=>{
+ const lat=parseFloat($("#lat").value.replace(",",".")),lon=parseFloat($("#lon").value.replace(",","."));
+ if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){$("#hits").textContent="Coordonnées invalides.";return}
+ setLoc({n:`${lat.toFixed(3)}, ${lon.toFixed(3)}`,lat,lon});
+});
+$("#copy").addEventListener("click",async()=>{
+ const R=st.R,C=$("#copied");if(!R)return;
+ const txt=[`Pluie à ${st.loc.n}, prévision du ${new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}`,$("#verdict").textContent,...R.days.map(d=>`${dayLbl(d.t)} : ${fmt(d.med)} mm (${fmt(d.min)} à ${fmt(d.max)}), chance de pluie ${pct(d.pr[1])}`)].join("\n");
+ try{await navigator.clipboard.writeText(txt);C.textContent="Copié"}
+ catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");C.textContent="Copié"}catch(e2){C.textContent="Copie refusée par le navigateur"}t.remove()}
+});
+fillLoc();load();
+}
+</script>
+</body>
+</html>
