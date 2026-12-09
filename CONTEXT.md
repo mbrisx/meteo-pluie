@@ -26,7 +26,8 @@ Référence pour toute modification du calcul de la prévision (`index.html` : `
 - **Poids** : l'importance d'un modèle dans la prévision combinée, entre 0,5 et 3, inscrite dans `calib.json`. Si le fichier manque, le site utilise `DEFW`.
 - **Facteur local** : le multiplicateur appliqué à un modèle en un lieu (pluie mesurée / pluie prévue). Il est calculé par station, puis interpolé par `calStation`.
 - **Prévision combinée** : la médiane pondérée (par le poids) des cumuls des modèles corrigés.
-- **Fourchette** : le minimum et le maximum des modèles corrigés.
+- **Fourchette probable** : les quantiles pondérés 25 % et 75 % des modèles corrigés, c'est-à-dire la moitié centrale des modèles selon leur poids (`wq`). Elle est affichée dans le verdict (« plutôt entre X et Y mm »), le total et le trait des pluviomètres. Un modèle isolé ne l'étire pas, alors que le minimum et le maximum le faisaient : le 9 décembre 2026, JMA prévoyait seul 69 mm contre 2,6 à 22 mm pour les autres. Le minimum et le maximum restent dans l'infobulle des pluviomètres et dans le tableau par modèle.
+- **Échéance lointaine** : si l'épisode commence dans 4 jours ou plus, le verdict précise que les quantités peuvent encore beaucoup changer.
 - **Probabilité (seuil S)** : pour chaque ensemble, la part des membres qui donnent au moins S mm dans la journée, puis la moyenne de ces parts pondérée par le poids. Les seuils sont dans `TH` : 1, 5, 10 et 20 mm.
 - **Jour de pluie (épisode)** : un jour où la probabilité d'au moins 1 mm atteint 50 %. Sans ensemble disponible, c'est un jour où la prévision combinée atteint au moins 1 mm.
 - **Épisode** : une suite de jours de pluie consécutifs. Le verdict décrit l'épisode le plus arrosé.

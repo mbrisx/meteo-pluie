@@ -195,7 +195,7 @@ Le fond derrière une couche est `rgba(5,20,45,.22)` pour une bulle et `.38` pou
 Ce sont les villes du sélecteur, groupées par région. La chip courante porte `aria-current=true` et un fond `rain`.
 
 ### Cards / Containers
-- **`.kpi` :** fond `panel`, rayon de 14 px.
+- **`.kpi` :** fond `panel`, rayon de 14 px. De haut en bas : un libellé qui dit toujours sur quelle période porte le chiffre (« Total sur 10 jours », « Jour le plus pluvieux »), la valeur, puis une précision.
 - **`.obs` :** la carte « Mesuré à… », avec seulement un filet `line`. Elle est masquée quand `/api/obs` ne répond pas.
 - **`.day` :** fond `panel`, rayon de 16 px. Chaque créneau est séparé par un filet, et un créneau passé est affiché à 45 % d'opacité.
 
@@ -208,7 +208,8 @@ Le champ de recherche fait 46 px de haut, avec un fond `panel2`, un rayon de 12 
 - **Bulles d'explication :** l'API `popover`, ouverte par un bouton « i » rond de 22 px dont la zone de toucher est agrandie à 44 px par `::after`.
 
 ### Pluviomètre (signature)
-- **Le tube :** une colonne par jour (`.g`) avec un tube de 38 × 150 px. Le remplissage `.fill` a une hauteur proportionnelle à la prévision combinée, et la barre `.rng` en `deep` montre la fourchette des modèles.
+- **Le tube :** une colonne par jour (`.g`) avec un tube de 38 × 150 px. Le remplissage `.fill` a une hauteur proportionnelle à la prévision combinée, et la barre `.rng` en `deep` montre la fourchette probable (moitié centrale pondérée des modèles). L'échelle suit le haut de cette fourchette, pas le modèle le plus arrosé.
+- **Titre :** « Jour par jour », pour séparer les valeurs quotidiennes des totaux affichés plus haut.
 - **Autour du tube :** au-dessus, le cumul en mm ; au-dessous, la probabilité en `rain`, puis la température en `dry`.
 - **Aujourd'hui :** la colonne du jour (`.now`) a un fond `panel2`.
 

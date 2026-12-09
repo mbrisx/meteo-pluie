@@ -57,6 +57,8 @@ svg.ui{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;strok
 .kpi{background:var(--panel);border-radius:14px;padding:12px 14px}
 .kpi b{display:flex;align-items:center;font-size:clamp(20px,5.4vw,30px);line-height:1.15;font-weight:600}
 .kpi span{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
+.kpi .k{margin:0 0 3px;font-weight:500}
+.dh{font-size:15px;font-weight:600;margin:20px 0 0}
 /* mesures IMS */
 .obs{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
 .obs[hidden]{display:none}
@@ -191,6 +193,7 @@ footer a{color:var(--rain);text-underline-offset:3px}
  <p class="note" id="calib"></p>
  <div class="kpis" id="kpis"></div>
  <div class="obs" id="obs" hidden></div>
+ <h2 class="dh" data-t="dailyH">Jour par jour</h2>
  <div class="strip"><div class="gauges" id="gauges"></div></div>
  <p class="legend" id="legend"></p>
 </section>
@@ -277,17 +280,17 @@ const L={
   searching:"Recherche…",noHit:"Aucun résultat.",searchErr:"Recherche impossible pour le moment.",
   none:n=>`Pas de pluie significative attendue sur les ${n} prochains jours.`,
   amt:["faible","modérée","abondante","très abondante"],
-  verdict:(w,a,b,v)=>`Pluie ${w} probable ${b?`du ${a} au ${b}`:`le ${a}`} : environ ${v} mm au total`,
-  range:(x,y)=>`, de ${x} à ${y} mm selon les modèles`,split:" Les modèles ne sont pas d'accord sur les quantités.",
+  verdict:(w,a,b,v,n)=>`Pluie ${w} probable ${b?`du ${a} au ${b}`:`le ${a}`} : environ ${v} mm ${b?`en tout sur ces ${n} jours`:"dans la journée"}`,
+  range:(x,y)=>`, plutôt entre ${x} et ${y} mm`,far:k=>` C'est dans ${k} jours : les quantités peuvent encore beaucoup changer.`,split:" Les modèles ne sont pas d'accord sur les quantités.",
   calibNote:s=>`Corrigé d'après la pluie mesurée par l'IMS à ${s}`,
   mm:"mm",arrow:" → ",today:"Aujourd'hui",tomorrow:"Demain",nowCol:"auj.",
-  kTot:(n,x,y)=>`total sur ${n} jours, de ${x} à ${y} mm selon les modèles`,kEp:"épisode principal",
-  kWet:(d,p)=>`jour le plus arrosé : ${d}${p?`, ${p} de chance d'avoir 10 mm ou plus`:""}`,
-  agree:{bon:"Modèles d'accord",moyen:"Accord moyen",faible:"Modèles en désaccord"},
+  kTotL:n=>`Total sur ${n} jours`,kLike:(x,y)=>`plutôt ${x} à ${y} mm`,kEp:"Épisode principal",kEpS:v=>`environ ${v} mm en tout`,kWetL:"Jour le plus pluvieux",kAgreeL:"Accord des modèles",
+  kWet:(d,p)=>`${d}${p?`, ${p} de chance d'avoir 10 mm ou plus`:""}`,
+  agree:{bon:"Bon",moyen:"Moyen",faible:"Faible"},
   kAgree:(k,n)=>`${k} modèle${k>1?"s":""} sur ${n} proche${k>1?"s":""} de la prévision`,
-  tip:(x,y,n)=>`${x} à ${y} mm selon ${n} modèles`,gust:g=>`rafales ${g}`,
+  tip:(x,y,a,b,n)=>`plutôt ${x} à ${y} mm, extrêmes ${a} à ${b} mm (${n} modèles)`,gust:g=>`rafales ${g}`,
   obsH:(s,k)=>`Mesuré à <b>${s}</b> (${k} km, IMS)`,obsT:"Aujourd'hui",obsY:"Hier",obsW:"7 jours",
-  lg1:"Pluie prévue en mm (plus foncé : 5 mm ou plus probable)",lg2:"Trait : écart entre modèles",lg3:"% : chance de pluie",
+  lg1:"Pluie prévue en mm (plus foncé : 5 mm ou plus probable)",lg2:"Trait : fourchette probable",dailyH:"Jour par jour",lg3:"% : chance de pluie",
   wearH:"Comment s'habiller",slots:["Matin","Midi","Soir"],hours:["7 h à 9 h","12 h à 14 h","18 h à 20 h"],
   adult:"Adulte",kid:"Enfant",feelsW:"ressenti",rainP:p=>`pluie ${p}`,windG:g=>`rafales ${g} km/h`,past:"passé",plus:" + ",
   lv:["T-shirt et short","T-shirt","Manches longues ou gilet","Pull","Veste chaude","Manteau","Gros manteau, bonnet, écharpe et gants"],
@@ -299,7 +302,7 @@ const L={
   h2ens:"Probabilités des ensembles",noteEns:"Part des variantes de chaque ensemble qui donnent au moins ce cumul dans la journée. Petit chiffre : valeur du milieu en mm. Dernière colonne : total sur la période, avec sa fourchette probable.",
   thEns:"Ensemble",thCum:"Total",members:m=>`${m} variantes`,mean:"Moyenne pondérée",th:t=>`≥ ${t} mm`,cumR:(x,y)=>`${x} à ${y}`,
   copy:"Copier le résumé",copied:"Copié",copyErr:"Copie refusée par le navigateur",
-  copyHead:(n,d)=>`Pluie à ${n}, prévision du ${d}`,copyLine:(d,m,x,y,p)=>`${d} : ${m} mm (${x} à ${y}), chance de pluie ${p}`,
+  copyHead:(n,d)=>`Pluie à ${n}, prévision du ${d}`,copyLine:(d,m,x,y,p)=>`${d} : ${m} mm (plutôt ${x} à ${y}), chance de pluie ${p}`,
   copyWear:(a,k)=>`Demain matin : ${a} (enfant : ${k})`,
   f1:"Comment ça marche : 8 modèles météo du monde entier calculent la pluie à venir. On les combine en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée en Israël, et on corrige leur tendance locale. Les « ensembles » relancent un même modèle des dizaines de fois pour estimer la chance de pluie.",
   f2:"Les modèles en accès libre découpent le pays en carrés de 7 à 55 km, ce qui lisse les contrastes entre collines, plaine et désert.",
@@ -310,7 +313,7 @@ const L={
    combined:["Prévision combinée","On prend la pluie prévue par chaque modèle, en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée en Israël (voir le détail par modèle), puis on garde la valeur du milieu. Un modèle isolé, très sec ou très arrosé, ne fait donc pas basculer le résultat."],
    agree:["Accord des modèles","On regarde quelle part des modèles, selon leur poids, reste proche de la prévision combinée sur l'épisode. D'accord : la plupart donnent à peu près la même quantité. En désaccord : la pluie est probable, mais sa quantité varie beaucoup d'un modèle à l'autre."],
    chance:["Chance de pluie","Chaque grand centre relance son modèle des dizaines de fois avec un point de départ légèrement différent : c'est un « ensemble ». Si 40 variantes sur 51 donnent de la pluie, la chance est d'environ 80 %. Le pourcentage affiché est la moyenne pondérée de 5 ensembles."],
-   range:["Écart entre les modèles","Le trait vertical va du modèle le plus sec au plus arrosé. Plus il est long, plus la quantité de pluie est incertaine."],
+   range:["Fourchette probable","Elle couvre la moitié centrale des modèles, selon leur poids : on écarte le quart le plus sec et le quart le plus arrosé, pour qu'un modèle isolé ne l'étire pas. Les valeurs de chaque modèle restent dans le tableau « Modèle par modèle ». Plus la fourchette est large, plus la quantité est incertaine. Elle se resserre en général à l'approche du jour."],
    weights:["D'où viennent ces poids","On compare chaque mois les prévisions passées de chaque modèle (1 et 3 jours à l'avance) à la pluie mesurée par une trentaine de stations de l'IMS, de la Galilée à Eilat, depuis octobre 2024. Les modèles qui ont le mieux repéré les jours de pluie reçoivent le plus de poids."],
    calib:["Correction locale","Les modèles se trompent différemment selon les régions : ces derniers hivers, ils ont sous-estimé la pluie dans les collines et l'ont surestimée dans le désert. Pour chaque station de l'IMS, on mesure l'écart de chaque modèle ; ici, on applique la moyenne des stations à moins de 20 km, la plus proche comptant le plus. Le calage est refait chaque mois."],
    res:["Résolution","Taille des carrés de la grille de calcul. Les modèles en accès libre vont de 7 à 55 km chez nous. Le Service météorologique israélien fait tourner ses propres modèles à 2,5 km, mais son API publique ne donne que les mesures des stations."],
@@ -326,17 +329,17 @@ const L={
   searching:"מחפש…",noHit:"לא נמצאו תוצאות.",searchErr:"החיפוש לא זמין כרגע.",
   none:n=>`לא צפוי גשם משמעותי ב־${n} הימים הקרובים.`,
   amt:["חלש","מתון","משמעותי","כבד"],
-  verdict:(w,a,b,v)=>`צפוי גשם ${w} ${b?`מיום ${a} עד יום ${b}`:`ביום ${a}`}: כ־${v} מ״מ בסך הכול`,
-  range:(x,y)=>`, בין ${x} ל־${y} מ״מ לפי המודלים`,split:" המודלים לא מסכימים לגבי הכמויות.",
+  verdict:(w,a,b,v,n)=>`צפוי גשם ${w} ${b?`מיום ${a} עד יום ${b}`:`ביום ${a}`}: כ־${v} מ״מ ${b?`בסך הכול ל־${n} הימים`:"באותו יום"}`,
+  range:(x,y)=>`, כנראה בין ${x} ל־${y} מ״מ`,far:k=>` זה בעוד ${k} ימים: הכמויות עוד יכולות להשתנות הרבה.`,split:" המודלים לא מסכימים לגבי הכמויות.",
   calibNote:s=>`מתוקן לפי הגשם שמדד השירות המטאורולוגי בתחנות: ${s}`,
   mm:"מ״מ",arrow:" ← ",today:"היום",tomorrow:"מחר",nowCol:"היום",
-  kTot:(n,x,y)=>`סך הכול ל־${n} ימים, ${x} עד ${y} מ״מ לפי המודלים`,kEp:"האירוע העיקרי",
-  kWet:(d,p)=>`היום הגשום ביותר: יום ${d}${p?`, סיכוי של ${p} ל־10 מ״מ ומעלה`:""}`,
-  agree:{bon:"המודלים מסכימים",moyen:"הסכמה חלקית",faible:"המודלים חלוקים"},
+  kTotL:n=>`סך הכול ל־${n} ימים`,kLike:(x,y)=>`כנראה ${x} עד ${y} מ״מ`,kEp:"האירוע העיקרי",kEpS:v=>`כ־${v} מ״מ בסך הכול`,kWetL:"היום הגשום ביותר",kAgreeL:"הסכמה בין המודלים",
+  kWet:(d,p)=>`יום ${d}${p?`, סיכוי של ${p} ל־10 מ״מ ומעלה`:""}`,
+  agree:{bon:"טובה",moyen:"חלקית",faible:"נמוכה"},
   kAgree:(k,n)=>`${k} מתוך ${n} מודלים קרובים לתחזית`,
-  tip:(x,y,n)=>`${x} עד ${y} מ״מ לפי ${n} מודלים`,gust:g=>`משבים ${g}`,
+  tip:(x,y,a,b,n)=>`כנראה ${x} עד ${y} מ״מ, קיצון ${a} עד ${b} מ״מ (${n} מודלים)`,gust:g=>`משבים ${g}`,
   obsH:(s,k)=>`נמדד ב<b>${s}</b> (${k} ק״מ, השירות המטאורולוגי)`,obsT:"היום",obsY:"אתמול",obsW:"7 ימים",
-  lg1:"גשם צפוי במ״מ (כהה יותר: סביר ל־5 מ״מ ומעלה)",lg2:"קו: הפער בין המודלים",lg3:"%: סיכוי לגשם",
+  lg1:"גשם צפוי במ״מ (כהה יותר: סביר ל־5 מ״מ ומעלה)",lg2:"קו: הטווח הסביר",dailyH:"יום אחר יום",lg3:"%: סיכוי לגשם",
   wearH:"איך להתלבש",slots:["בוקר","צהריים","ערב"],hours:["7:00 עד 9:00","12:00 עד 14:00","18:00 עד 20:00"],
   adult:"מבוגר",kid:"ילד",feelsW:"מורגש",rainP:p=>`גשם ${p}`,windG:g=>`משבים ${g} קמ״ש`,past:"עבר",plus:" + ",
   lv:["טישרט ומכנסיים קצרים","טישרט","שרוול ארוך או קרדיגן","סוודר","ז׳קט חם","מעיל","מעיל חם, כובע צמר, צעיף וכפפות"],
@@ -348,7 +351,7 @@ const L={
   h2ens:"הסתברויות האנסמבלים",noteEns:"שיעור הגרסאות בכל אנסמבל שנותנות לפחות כמות זו ביום. מספר קטן: הערך האמצעי במ״מ. עמודה אחרונה: סך הכול לתקופה, עם הטווח הסביר.",
   thEns:"אנסמבל",thCum:"סה״כ",members:m=>`${m} גרסאות`,mean:"ממוצע משוקלל",th:t=>`${t} מ״מ ומעלה`,cumR:(x,y)=>`${x} עד ${y}`,
   copy:"העתקת סיכום",copied:"הועתק",copyErr:"הדפדפן חסם את ההעתקה",
-  copyHead:(n,d)=>`${heB(n)}${n}, תחזית מ־${d}`,copyLine:(d,m,x,y,p)=>`יום ${d}: ${m} מ״מ (${x} עד ${y}), סיכוי לגשם ${p}`,
+  copyHead:(n,d)=>`${heB(n)}${n}, תחזית מ־${d}`,copyLine:(d,m,x,y,p)=>`יום ${d}: ${m} מ״מ (כנראה ${x} עד ${y}), סיכוי לגשם ${p}`,
   copyWear:(a,k)=>`מחר בבוקר: ${a} (ילד: ${k})`,
   f1:"איך זה עובד: 8 מודלים של מזג אוויר מרחבי העולם מחשבים את הגשם הצפוי. משלבים אותם ונותנים משקל גבוה יותר לאלה שחזו הכי טוב את הגשם שנמדד בישראל, ומתקנים את הנטייה המקומית שלהם. ה״אנסמבלים״ מריצים את אותו מודל עשרות פעמים כדי להעריך את הסיכוי לגשם.",
   f2:"המודלים הפתוחים מחלקים את הארץ למשבצות של 7 עד 55 ק״מ, וכך מחליקים את ההבדלים בין הרים, מישור ומדבר.",
@@ -359,7 +362,7 @@ const L={
    combined:["תחזית משולבת","לוקחים את כמות הגשם שכל מודל צופה, נותנים משקל גבוה יותר למודלים שחזו הכי טוב את הגשם שנמדד בישראל (ראו בפרטים לפי מודל), ובוחרים את הערך האמצעי. כך מודל בודד, יבש מאוד או גשום מאוד, לא מטה את התוצאה."],
    agree:["הסכמה בין המודלים","בודקים איזה חלק מהמודלים, לפי המשקל שלהם, קרוב לתחזית המשולבת באירוע. מסכימים: רובם נותנים בערך אותה כמות. חלוקים: הגשם סביר, אבל הכמות משתנה מאוד בין המודלים."],
    chance:["סיכוי לגשם","כל מרכז גדול מריץ את המודל שלו עשרות פעמים עם נקודת פתיחה שונה מעט: זה ״אנסמבל״. אם 40 מתוך 51 גרסאות נותנות גשם, הסיכוי הוא כ־80%. האחוז המוצג הוא ממוצע משוקלל של 5 אנסמבלים."],
-   range:["פער בין המודלים","הקו האנכי נמתח מהמודל היבש ביותר ועד הגשום ביותר. ככל שהוא ארוך יותר, כמות הגשם פחות ודאית."],
+   range:["טווח סביר","הוא מכסה את מחצית המודלים שבאמצע, לפי המשקל שלהם: הרבע היבש ביותר והרבע הגשום ביותר לא נכללים, כדי שמודל בודד לא ימתח אותו. הערכים של כל מודל נמצאים בטבלה ״לפי מודל״. ככל שהטווח רחב יותר, הכמות פחות ודאית. בדרך כלל הוא מצטמצם ככל שהיום מתקרב."],
    weights:["מאיפה המשקלים","כל חודש משווים את התחזיות הקודמות של כל מודל (יום ו־3 ימים מראש) לגשם שנמדד בכשלושים תחנות של השירות המטאורולוגי, מהגליל ועד אילת, מאז אוקטובר 2024. המודלים שזיהו הכי טוב את ימי הגשם מקבלים את המשקל הגבוה ביותר."],
    calib:["תיקון מקומי","המודלים טועים בצורה שונה לפי האזור: בחורפים האחרונים הם צפו פחות גשם מדי בהרים ויותר מדי במדבר. לכל תחנה של השירות המטאורולוגי מודדים את הסטייה של כל מודל; כאן משתמשים בממוצע של התחנות במרחק של עד 20 ק״מ, והקרובה ביותר משפיעה הכי הרבה. הכיול מתעדכן כל חודש."],
    res:["רזולוציה","גודל המשבצות ברשת החישוב. המודלים הפתוחים נעים אצלנו בין 7 ל־55 ק״מ. השירות המטאורולוגי מריץ מודלים משלו ב־2.5 ק״מ, אבל ה־API הציבורי שלו נותן רק מדידות מתחנות."],
@@ -374,6 +377,8 @@ const fmt=v=>v==null||!isFinite(v)?"–":v<9.95?(Math.round(v*10)/10).toLocaleSt
 const num=v=>v.toLocaleString(T().loc);
 const pct=p=>p==null?"–":T().pct(Math.round(p*100));
 const qt=(s,p)=>s[Math.round(p*(s.length-1))];
+// Quantile pondéré : première valeur dont le poids cumulé atteint q (q=.25 et .75 donnent la fourchette probable)
+const wq=(pairs,q)=>{const s=pairs.filter(p=>p[0]!=null).sort((a,b)=>a[0]-b[0]);if(!s.length)return null;const W=s.reduce((a,p)=>a+p[1],0);let acc=0;for(const p of s){acc+=p[1];if(acc>=q*W-1e-9)return p[0]}return s[s.length-1][0]};
 const share=(s,t)=>s.filter(v=>v>=t).length/s.length;
 const wmed=pairs=>{const s=pairs.filter(p=>p[0]!=null).sort((a,b)=>a[0]-b[0]);if(!s.length)return null;const W=s.reduce((a,p)=>a+p[1],0);let acc=0;for(let i=0;i<s.length;i++){acc+=s[i][1];if(acc>W/2+1e-9)return s[i][0];if(Math.abs(acc-W/2)<1e-9&&s[i+1])return (s[i][0]+s[i+1][0])/2}return s[s.length-1][0]};
 const dayLbl=d=>T().day(new Date(d+"T12:00:00"));
@@ -472,10 +477,10 @@ function compute(det,ens){
   const pv=det.m.map(m=>[m.p[i],m.w]).filter(p=>p[0]!=null),vals=pv.map(p=>p[0]),pr={};
   for(const th of TH){let sw=0,sp=0;for(const e of ens){const s=e.byDay[i];if(s){sw+=e.w;sp+=e.w*share(s,th)}}pr[th]=sw?sp/sw:null}
   const wv=k=>wmed(det.m.map(m=>[m[k][i]??null,m.w]));
-  return {t,med:wmed(pv),min:vals.length?Math.min(...vals):null,max:vals.length?Math.max(...vals):null,n:vals.length,pr,tx:wv("tx"),tn:wv("tn"),gu:wv("gu")};
+  return {t,med:wmed(pv),lo:wq(pv,.25),hi:wq(pv,.75),min:vals.length?Math.min(...vals):null,max:vals.length?Math.max(...vals):null,n:vals.length,pr,tx:wv("tx"),tn:wv("tn"),gu:wv("gu")};
  });
  const totP=det.m.filter(m=>m.p.every(v=>v!=null)).map(m=>[m.p.reduce((a,b)=>a+b,0),m.w]),tv=totP.map(p=>p[0]);
- const tot={med:wmed(totP),min:tv.length?Math.min(...tv):null,max:tv.length?Math.max(...tv):null,n:tv.length};
+ const tot={med:wmed(totP),lo:wq(totP,.25),hi:wq(totP,.75),min:tv.length?Math.min(...tv):null,max:tv.length?Math.max(...tv):null,n:tv.length};
  const runs=[];let cur=null;
  days.forEach((d,i)=>{const on=d.pr[1]!=null?d.pr[1]>=.5:(d.med||0)>=1;if(on){if(cur)cur.b=i;else cur={a:i,b:i}}else if(cur){runs.push(cur);cur=null}});
  if(cur)runs.push(cur);
@@ -484,7 +489,7 @@ function compute(det,ens){
  let agree=null;
  if(ep){
   ep.vals=det.m.filter(m=>m.p.slice(ep.a,ep.b+1).every(v=>v!=null)).map(m=>[m.p.slice(ep.a,ep.b+1).reduce((a,b)=>a+b,0),m.w]);
-  ep.med=ep.vals.length?wmed(ep.vals):ep.sum;
+  ep.med=ep.vals.length?wmed(ep.vals):ep.sum;ep.lo=wq(ep.vals,.25);ep.hi=wq(ep.vals,.75);
   if(ep.vals.length>2){
    const tol=Math.max(.5*ep.med,2),near=ep.vals.filter(p=>Math.abs(p[0]-ep.med)<=tol),W=ep.vals.reduce((a,p)=>a+p[1],0),r=near.reduce((a,p)=>a+p[1],0)/W;
    agree={k:near.length,n:ep.vals.length,lvl:r>=.7?"bon":r>=.4?"moyen":"faible"};
@@ -497,9 +502,10 @@ function verdictText(R){
  const {days,ep,agree}=R,t=T();
  if(!ep)return t.none(days.length);
  const a=dayLbl(days[ep.a].t),b=ep.a===ep.b?null:dayLbl(days[ep.b].t),v=ep.med;
- let s=t.verdict(t.amt[v<5?0:v<20?1:v<50?2:3],a,b,fmt(v));
- if(ep.vals.length>1){const xs=ep.vals.map(p=>p[0]);s+=t.range(fmt(Math.min(...xs)),fmt(Math.max(...xs)))}
+ let s=t.verdict(t.amt[v<5?0:v<20?1:v<50?2:3],a,b,fmt(v),ep.b-ep.a+1);
+ if(ep.vals.length>2&&fmt(ep.lo)!==fmt(ep.hi))s+=t.range(fmt(ep.lo),fmt(ep.hi));
  s+=".";
+ if(ep.a>=4)s+=t.far(ep.a);
  if(agree&&agree.lvl==="faible")s+=t.split;
  return s;
 }
@@ -509,18 +515,18 @@ function render(){
  $("#verdict").textContent=verdictText(R);
  $("#calib").innerHTML=R.cs?esc(t.calibNote(R.cs.near.slice(0,3).map(x=>stName(x.id,x.name)).join(", ")))+info("calib"):"";
  const k=[];
- if(tot.n)k.push([`${fmt(tot.med)} ${t.mm}`,t.kTot(n,fmt(tot.min),fmt(tot.max)),"combined"]);
+ if(tot.n)k.push([t.kTotL(n),`${fmt(tot.med)} ${t.mm}`,tot.n>2&&fmt(tot.lo)!==fmt(tot.hi)?t.kLike(fmt(tot.lo),fmt(tot.hi)):"","combined"]);
  const nw=x=>`<span class="nw">${esc(x)}</span>`;
- if(ep)k.push([ep.a===ep.b?nw(dayLbl(days[ep.a].t)):nw(dayLbl(days[ep.a].t))+esc(t.arrow)+nw(dayLbl(days[ep.b].t)),t.kEp,null,true]);
+ if(ep)k.push([t.kEp,ep.a===ep.b?nw(dayLbl(days[ep.a].t)):nw(dayLbl(days[ep.a].t))+esc(t.arrow)+nw(dayLbl(days[ep.b].t)),t.kEpS(fmt(ep.med)),null,true]);
  const wet=days.reduce((b,d)=>(d.med||0)>(b.med||0)?d:b,days[0]);
- if(wet&&(wet.med||0)>=1)k.push([`${fmt(wet.med)} ${t.mm}`,t.kWet(dayLbl(wet.t),wet.pr[10]!=null?pct(wet.pr[10]):""),null]);
- if(agree)k.push([t.agree[agree.lvl],t.kAgree(agree.k,agree.n),"agree"]);
- $("#kpis").innerHTML=k.map(([b,s,ik,raw])=>`<div class="kpi"><b style="flex-wrap:wrap;column-gap:.25em">${raw?b:esc(b)}${ik?info(ik):""}</b><span>${esc(s)}</span></div>`).join("");
- const top=Math.max(10,...days.map(d=>d.max||0));
+ if(wet&&(wet.med||0)>=1)k.push([t.kWetL,`${fmt(wet.med)} ${t.mm}`,t.kWet(dayLbl(wet.t),wet.pr[10]!=null?pct(wet.pr[10]):""),null]);
+ if(agree)k.push([t.kAgreeL,t.agree[agree.lvl],t.kAgree(agree.k,agree.n),"agree"]);
+ $("#kpis").innerHTML=k.map(([l,b,sub,ik,raw])=>`<div class="kpi"><span class="k">${esc(l)}</span><b style="flex-wrap:wrap;column-gap:.25em">${raw?b:esc(b)}${ik?info(ik):""}</b>${sub?`<span>${esc(sub)}</span>`:""}</div>`).join("");
+ const top=Math.max(10,...days.map(d=>Math.max(d.hi||0,d.med||0)));
  $("#gauges").innerHTML=days.map((d,i)=>{
-  const h=(d.med||0)/top*100,lo=(d.min||0)/top*100,hi=(d.max||0)/top*100,p5=d.pr[5];
+  const h=(d.med||0)/top*100,lo=(d.lo||0)/top*100,hi=(d.hi||0)/top*100,p5=d.pr[5];
   const col=`color-mix(in srgb,var(--rain) ${Math.round(30+70*(p5==null?.5:p5))}%,var(--panel))`;
-  return `<div class="g${i===0?" now":""}"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(t.tip(fmt(d.min),fmt(d.max),d.n))}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>1&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(i===0?t.nowCol:dayLbl(d.t))}</span><span class="p pc">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`<bdi dir="ltr">${Math.round(d.tn)}° ${Math.round(d.tx)}°</bdi>`}</span>${d.gu>=50?`<span class="w">${esc(t.gust(Math.round(d.gu)))}</span>`:""}</div>`;
+  return `<div class="g${i===0?" now":""}"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(t.tip(fmt(d.lo),fmt(d.hi),fmt(d.min),fmt(d.max),d.n))}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>2&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(i===0?t.nowCol:dayLbl(d.t))}</span><span class="p pc">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`<bdi dir="ltr">${Math.round(d.tn)}° ${Math.round(d.tx)}°</bdi>`}</span>${d.gu>=50?`<span class="w">${esc(t.gust(Math.round(d.gu)))}</span>`:""}</div>`;
  }).join("");
  $("#legend").innerHTML=`<span><i></i>${esc(t.lg1)}${info("combined")}</span><span><i style="width:3px;border-radius:2px;background:var(--deep);opacity:.5"></i>${esc(t.lg2)}${info("range")}</span><span>${esc(t.lg3)}${info("chance")}</span>`;
  const head=`<thead><tr><th>${esc(t.thModel)}</th><th>${esc(t.thW)}</th>${days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>${esc(t.thTot)}</th></tr></thead>`;
@@ -634,7 +640,7 @@ $("#lang").addEventListener("click",()=>{
 });
 $("#copy").addEventListener("click",async()=>{
  const R=st.R,C=$("#copied"),t=T();if(!R)return;
- const lines=[t.copyHead(place(st.loc).n,new Date().toLocaleString(t.loc,{dateStyle:"short",timeStyle:"short"})),$("#verdict").textContent,...R.days.map(d=>t.copyLine(dayLbl(d.t),fmt(d.med),fmt(d.min),fmt(d.max),pct(d.pr[1])))];
+ const lines=[t.copyHead(place(st.loc).n,new Date().toLocaleString(t.loc,{dateStyle:"short",timeStyle:"short"})),$("#verdict").textContent,...R.days.map(d=>t.copyLine(dayLbl(d.t),fmt(d.med),fmt(d.lo),fmt(d.hi),pct(d.pr[1])))];
  if(st.W&&st.W[1])lines.push(t.copyWear(advice(st.W[1][0],false).txt,advice(st.W[1][0],true).txt));
  const txt=lines.join("\n");
  try{await navigator.clipboard.writeText(txt);C.textContent=t.copied}
