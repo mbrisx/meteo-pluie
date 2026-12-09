@@ -1,10 +1,18 @@
 # meteo-pluie
 
-Page unique qui compare la pluie prévue par plusieurs modèles météo, pour Kfar Eldad par défaut ou n'importe quel lieu.
+Page unique qui compare la pluie prévue par 8 modèles météo et 5 ensembles, pour Kfar Eldad par défaut et pour une trentaine de villes d'Israël (ou n'importe quel lieu via la recherche ou la géolocalisation). FR et hébreu.
 
-- 8 modèles déterministes : ECMWF IFS, ECMWF AIFS, GFS, ICON, Météo-France, UKMO, GEM, JMA
-- 4 ensembles pour les probabilités : ECMWF ENS, GFS ENS, ICON EPS, GEM ENS
-- Verdict calculé, pluviomètre par jour, tableau par modèle, probabilités par seuil (1, 5, 10, 20 mm)
-- Lieu et horizon (7, 10 ou 14 jours) mémorisés dans le navigateur
+## Fonctionnement
 
-Les données sont chargées en direct depuis l'API [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Aucun serveur ni clé d'API : tout tient dans `index.html`, servi par GitHub Pages.
+- `index.html` : toute l'interface. Les prévisions sont chargées en direct depuis [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+- `calib.json` : poids des modèles et facteurs de correction locaux, calculés en comparant les prévisions passées (J-1 et J-3) à la pluie mesurée par 32 stations du Service météorologique israélien (IMS). Une copie est embarquée dans `index.html` au cas où le fichier manque.
+- `scripts/calibrate.mjs` : recalcule `calib.json` (Node 18+) : `IMS_TOKEN=xxxx node scripts/calibrate.mjs > calib.json`.
+- `.github/workflows/calibrate.yml` : relance le calage le 1er de chaque mois et commite `calib.json`. Secret GitHub requis : `IMS_TOKEN`.
+- `functions/api/obs.js` : fonction Cloudflare Pages qui renvoie la pluie mesurée aujourd'hui, hier et sur 7 jours par la station IMS la plus proche. Variable chiffrée Cloudflare requise : `IMS_TOKEN`. Sur GitHub Pages, cette carte est simplement masquée.
+
+## Déploiement
+
+- GitHub Pages : branche `main`, racine.
+- Cloudflare Pages : projet relié au dépôt, sans commande de build, répertoire de sortie `/`. Ajouter `IMS_TOKEN` dans Settings, Variables and Secrets (type Secret).
+
+Les données IMS servent au calage et à l'affichage des mesures ; l'IMS n'est pas responsable de ce site.

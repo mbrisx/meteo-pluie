@@ -1,0 +1,35 @@
+name: Recalage mensuel des modèles
+
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Calage sur les mesures IMS
+        env:
+          IMS_TOKEN: ${{ secrets.IMS_TOKEN }}
+        run: node scripts/calibrate.mjs > calib.new.json
+      - name: Enregistrer calib.json
+        run: |
+          mv calib.new.json calib.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add calib.json
+          if git diff --cached --quiet; then
+            echo "Pas de changement"
+          else
+            git commit -m "Recalage mensuel des modèles (mesures IMS)"
+            git push
+          fi

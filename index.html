@@ -2,292 +2,373 @@
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pluie : modèles météo</title>
 <meta name="theme-color" content="#1b62c6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b62c6'/%3E%3Cpath d='M32 12C24 24 18 31 18 39a14 14 0 0 0 28 0c0-8-6-15-14-27z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b62c6'/%3E%3Cpath d='M32 12C24 24 18 31 18 39a14 14 0 0 0 28 0c0-8-6-15-14-27z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calme et factuel, le bureau du prévisionniste, lisible par tous
+/* VOICE: calme et factuel, le bureau du prévisionniste, lisible par tous, au téléphone d'abord
    IDEA: le carnet du pluviomètre accroché dans la remise
    PICTURE: une colonne-pluviomètre par jour, remplie selon la prévision combinée
-   COLOUR and TYPE: fond blanc, bleus de pluie, ocre pour le vent ; Rubik (latin et hébreu)
-   LAYOUT: verdict, pluviomètres, comment s'habiller, détails repliés ; FR en LTR, HE en RTL */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c151e);--ink:light-dark(#12202d,#e3eaf2);--mute:light-dark(#5a6775,#8d9bab);--line:light-dark(#e2e7ed,#223140);--panel:light-dark(#eef3f8,#132130);--rain:light-dark(#1b62c6,#3f8ae8);--deep:light-dark(#0a2d66,#a9cdff);--dry:light-dark(#a86a12,#e2a84d)}
+   COLOUR and TYPE: fond blanc, bleus de pluie, ocre pour le vent et le soleil ; Rubik (latin et hébreu)
+   LAYOUT: lieu en titre, verdict, mesures IMS, pluviomètres défilants, s'habiller en onglets, détails repliés */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c151e);--ink:light-dark(#12202d,#e3eaf2);--mute:light-dark(#566372,#93a1b1);--line:light-dark(#e2e7ed,#223140);--panel:light-dark(#eef3f8,#132130);--panel2:light-dark(#f6f9fc,#101c28);--rain:light-dark(#1b62c6,#3f8ae8);--deep:light-dark(#0a2d66,#a9cdff);--dry:light-dark(#9a5f0e,#e2a84d);
+--icf:color-mix(in srgb,var(--rain) 16%,transparent);--icr:color-mix(in srgb,var(--rain) 34%,transparent);--icw:color-mix(in srgb,#d4572a 22%,transparent);--ics:color-mix(in srgb,#e8a317 34%,transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header.band{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;padding-bottom:4px}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
-h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:600}
-.sub,.note{color:var(--mute);font-size:14px;margin:6px 0 0;max-width:75ch}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
-button{cursor:pointer;font-weight:500}
-button.pri{background:var(--rain);border-color:var(--rain);color:#fff}
+html{-webkit-text-size-adjust:100%;accent-color:var(--rain);caret-color:var(--rain)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+::selection{background:color-mix(in srgb,var(--rain) 28%,transparent)}
+.band{padding:clamp(18px,3.5vw,40px) max(4.5vw,16px);max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,7.4vw,50px);line-height:1.08;margin:6px 0 14px;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.2;margin:0 0 4px;font-weight:600}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0;max-width:72ch}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer;font-weight:500;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;touch-action:manipulation}
+button:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid var(--rain);outline-offset:2px}
-#other{display:none;gap:8px;flex-wrap:wrap;width:100%}
-#other.on{display:flex}
-#other input{width:9em}#other #q{width:14em}
-#hits{display:flex;gap:6px;flex-wrap:wrap;width:100%;font-size:14px;color:var(--mute)}
-#status{font-size:14px;color:var(--mute);min-height:22px}
+svg.ui{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* en-tête */
+.top{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar .meta{font-size:13px;color:var(--mute);margin:0;line-height:1.35}
+.tools{display:flex;gap:6px;flex:none}
+.iconbtn{width:44px;padding:0;display:inline-grid;place-items:center}
+.iconbtn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.place{display:inline-flex;align-items:center;gap:4px;font:inherit;font-weight:700;color:var(--rain);border:0;background:none;padding:0;min-height:0;border-radius:6px;text-align:start;letter-spacing:inherit;line-height:inherit}
+.place svg{width:.62em;height:.62em;stroke-width:2.6;margin-top:.12em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--panel2)}
+.seg button{border:0;border-radius:9px;min-width:64px;min-height:38px;background:transparent;color:var(--mute);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(10,30,60,.16)}
+#status{font-size:14px;color:var(--mute);min-height:20px;margin-top:6px}
+#status:empty{min-height:0;margin:0}
 #status.err{color:#c0392b}
-.verdict{font-size:clamp(20px,2.6vw,28px);line-height:1.3;font-weight:500;max-width:52ch;margin:0 0 18px;text-wrap:balance}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
-.kpi{background:var(--panel);border-radius:12px;padding:12px 16px}
-.kpi b{display:block;font-size:clamp(22px,2.8vw,30px);line-height:1.15;font-weight:600}
-.kpi span{font-size:14px;color:var(--mute)}
-.scroll{overflow-x:auto}
-.gauges{display:grid;gap:6px;margin-top:22px;padding-bottom:4px}
-.g{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.35}
-.g .mm{font-weight:600;font-size:17px}
-.tube{position:relative;width:100%;max-width:56px;height:170px;margin:4px 0 6px;border-radius:8px;background:var(--panel);overflow:hidden}
-.fill{position:absolute;left:0;right:0;bottom:0;transition:height .5s ease-out}
-.rng{position:absolute;left:50%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--deep);opacity:.5}
+/* verdict */
+.verdict{font-size:clamp(20px,5vw,28px);line-height:1.3;font-weight:500;max-width:46ch;margin:4px 0 6px;text-wrap:pretty}
+#calib{margin:0 0 16px}
+.kpi b .nw{display:inline;font-size:inherit;color:inherit;margin:0;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+.kpi{background:var(--panel);border-radius:14px;padding:12px 14px}
+.kpi b{display:flex;align-items:center;font-size:clamp(20px,5.4vw,30px);line-height:1.15;font-weight:600}
+.kpi span{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
+/* mesures IMS */
+.obs{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.obs[hidden]{display:none}
+.obs .oh{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.obs .oh b{color:var(--ink);font-weight:600}
+.obs .oh svg{color:var(--rain)}
+.obs dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.obs dt{font-size:13px;color:var(--mute)}
+.obs dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* pluviomètres */
+.strip{position:relative;margin:18px calc(-1 * max(4.5vw,16px)) 0;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:max(4.5vw,16px);scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+[dir=rtl] .strip{-webkit-mask:linear-gradient(270deg,#000 88%,transparent);mask:linear-gradient(270deg,#000 88%,transparent)}
+@media(min-width:900px){.strip{margin-inline:0;-webkit-mask:none;mask:none}}
+.gauges{display:grid;grid-auto-flow:column;grid-auto-columns:62px;gap:6px;padding:0 max(4.5vw,16px) 6px;width:max-content}
+@media(min-width:900px){.gauges{grid-auto-columns:minmax(62px,1fr);width:auto;padding-inline:0}}
+.g{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.35;padding:6px 0 4px;border-radius:12px}
+.g.now{background:var(--panel2)}
+.g .mm{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.tube{position:relative;width:38px;height:150px;margin:4px 0 6px;border-radius:19px;background:var(--panel);overflow:hidden}
+.fill{position:absolute;left:0;right:0;bottom:0;transition:height .7s cubic-bezier(.16,1,.3,1)}
+.rng{position:absolute;left:50%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--deep);opacity:.45}
 .g .d{font-weight:500;font-size:14px;white-space:nowrap}
-.g .p{color:var(--mute);white-space:nowrap}
-.g .w{color:var(--dry);font-weight:500;white-space:nowrap}
-.legend{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin:12px 0 0}
-.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-inline-end:6px;background:var(--rain)}
-.i{position:relative;min-height:0;width:22px;height:22px;padding:0;margin-inline-start:6px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--rain);font-size:13px;line-height:19px;font-weight:600;vertical-align:middle}
+.g .p{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
+.g .p.pc{font-size:13px}
+.g .p.pc{color:var(--rain);font-weight:500}
+.g .w{color:var(--dry);font-weight:500;white-space:nowrap;font-size:12px}
+.legend{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:6px;vertical-align:-1px;margin-inline-end:6px;background:var(--rain)}
+/* bulles */
+.i{position:relative;min-height:0;width:22px;height:22px;padding:0;margin-inline-start:6px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--rain);font-size:13px;line-height:19px;font-weight:600;vertical-align:middle;flex:none}
 .i::after{content:"";position:absolute;inset:-11px}
 .mn{all:unset;cursor:pointer;border-bottom:1px dotted currentColor}
 .mn:focus-visible{outline:3px solid var(--rain);outline-offset:2px}
-.pop{max-width:min(92vw,420px);padding:16px 18px;font-weight:400;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:15px;line-height:1.5;text-align:start}
-.pop::backdrop{background:rgba(0,0,0,.2)}
+.pop{max-width:min(92vw,420px);padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 14px 44px rgba(5,20,45,.28);font-size:15px;line-height:1.5;font-weight:400;text-align:start}
+.pop::backdrop{background:rgba(5,20,45,.22)}
 .pop b{display:block;font-size:17px;margin-bottom:4px}
 .pop p{margin:0 0 12px}
-.wear{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
-.day{background:var(--panel);border-radius:12px;padding:14px 16px}
-.day h3{margin:0 0 4px;font-size:18px;font-weight:600}
+/* s'habiller */
+.wearhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wear{display:grid;gap:12px;margin-top:12px}
+@media(min-width:760px){.wear{grid-template-columns:repeat(2,minmax(0,1fr))}#wearSeg{display:none}}
+@media(max-width:759px){.day:not(.on){display:none}.day h3{display:none}}
+.day{background:var(--panel);border-radius:16px;padding:6px 14px}
+.day h3{margin:10px 0 2px;font-size:18px;font-weight:600}
 .day h3 span{color:var(--mute);font-size:14px;font-weight:400}
-.slot{padding:10px 0;border-top:1px solid var(--line)}
-.slot:first-of-type{border-top:0}
+.slot{padding:12px 0;border-top:1px solid var(--line)}
+.day h3+.slot,.slot:first-child{border-top:0}
 .slot.past{opacity:.45}
 .slot .h{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.slot .h b{font-size:17px}
 .slot .h span{color:var(--mute);font-size:14px;white-space:nowrap}
-.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:8px}
 .who i{font-style:normal;color:var(--mute);font-size:13px;display:block}
-.ics{display:flex;flex-wrap:wrap;gap:2px 6px;margin:4px 0}
-.ic{width:40px;height:40px;flex:none;color:var(--ink);--icf:color-mix(in srgb,var(--rain) 18%,transparent)}
+.ics{display:flex;flex-wrap:wrap;gap:2px 4px;margin:4px 0}
+.ic{width:44px;height:44px;flex:none;color:var(--ink)}
 .who small{display:block;font-size:13px;line-height:1.35}
-details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;color:var(--rain);list-style:none}
+/* détails */
+details.more>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;color:var(--rain);list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
-details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-weight:700}
+details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;font-weight:700;flex:none}
 details.more[open]>summary::before{content:"−"}
+.scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 table{border-collapse:separate;border-spacing:2px;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin-top:10px}
 th,td{padding:7px 8px;text-align:end;white-space:nowrap;border-radius:4px}
 th:first-child,td:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1}
 thead th{font-weight:500;color:var(--mute);font-size:13px}
 tbody tr:last-child td{border-top:1px solid var(--line);font-weight:600}
 td small{display:block;font-size:12px;opacity:.75;font-weight:400}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
-.seg button{border:0;border-radius:0;min-width:72px}
-.seg button[aria-pressed=true]{background:var(--rain);color:#fff}
 footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
-footer p{max-width:80ch}
-footer a{color:var(--rain)}
-@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+footer p{max-width:78ch}
+footer a{color:var(--rain);text-underline-offset:3px}
+/* sélecteur de lieu */
+.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:100%;max-height:88dvh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 40px rgba(5,20,45,.25)}
+.sheet[open]{display:flex;flex-direction:column;animation:up .32s cubic-bezier(.16,1,.3,1)}
+.sheet::backdrop{background:rgba(5,20,45,.38)}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+@media(min-width:640px){.sheet{margin:auto;max-width:560px;border-radius:22px}}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 8px}
+.sh-head h2{margin:0}
+.sh-body{overflow-y:auto;padding:0 16px max(20px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.geo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--rain);border-color:var(--rain);color:#fff;font-weight:600}
+.searchf{display:flex;gap:8px;margin:10px 0 4px}
+.searchf input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 14px}
+#hits{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0}
+.region h3{font-size:14px;font-weight:600;color:var(--mute);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:22px;background:var(--panel2)}
+.chips button[aria-current=true]{background:var(--rain);border-color:var(--rain);color:#fff}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}.sheet[open]{animation:none}.iconbtn.spin svg{animation:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="i-tshirt" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M17 8 9 12 4 20l6 4 3-3v21h22V21l3 3 6-4-5-8-8-4c-1 3-4 5-7 5s-6-2-7-5z"/></symbol>
- <symbol id="i-shorts" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M12 10h24l4 28H28l-4-16-4 16H8z"/><path d="M12 15h24"/></symbol>
- <symbol id="i-longsleeve" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 8-7 3-4 7-2 20 6 1 2-15h1v18h22V24h1l2 15 6-1-2-20-4-7-7-3c-1 3-4 5-7 5s-6-2-7-5z"/></symbol>
- <symbol id="i-sweater" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 8-7 3-4 7-2 20 6 1 2-15h1v18h22V24h1l2 15 6-1-2-20-4-7-7-3c-1 3-4 5-7 5s-6-2-7-5z"/><path d="M13 37h22M4.6 34l5.8 1M43.4 34l-5.8 1M18 9.5c2 3.5 10 3.5 12 0"/></symbol>
- <symbol id="i-jacket" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 8-7 3-4 7-2 20 6 1 2-15h1v18h22V24h1l2 15 6-1-2-20-4-7-7-3-7 5z"/><path d="M24 13v29M17 8l3 8 4-3 4 3 3-8M16 32h5M27 32h5"/></symbol>
- <symbol id="i-coat" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 6-7 3-4 8-2 21 6 1 2-15h1l-1 22h24l-1-22h1l2 15 6-1-2-21-4-8-7-3-7 8z"/><path d="m17 6 4 12 3-4 3 4 4-12M24 14v32"/><circle cx="27.5" cy="25" r="1.3" fill="currentColor" stroke="none"/><circle cx="27.5" cy="33" r="1.3" fill="currentColor" stroke="none"/><circle cx="27.5" cy="41" r="1.3" fill="currentColor" stroke="none"/></symbol>
- <symbol id="i-beanie" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M12 31c0-11 5-17 12-17s12 6 12 17z"/><path style="fill:var(--icf)" d="M10 31h28v7H10z"/><circle cx="24" cy="10" r="3.2" style="fill:var(--icf)"/><path d="M17 31v7M24 31v7M31 31v7"/></symbol>
- <symbol id="i-gloves" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M17 41V21c0-6 3-10 7.5-10S32 15 32 21v20z"/><path style="fill:var(--icf)" d="M17 25c-5-2-8 2-6 6l6 5"/><path d="M17 36h15"/></symbol>
- <symbol id="i-umbrella" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M6 24C6 14 14 8 24 8s18 6 18 16c-3-3-7-3-9 0-3-3-6-3-9 0-3-3-6-3-9 0-2-3-6-3-9 0z"/><path d="M24 24v14c0 4-6 4-6 0M24 8V5"/></symbol>
- <symbol id="i-boots" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M14 8h12v22c5 0 13 2 14 7v5H14z"/><path d="M14 37h26M14 13h12"/></symbol>
- <symbol id="i-wind" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M5 18h25c4 0 6-4 4-7s-6-2-7 1M5 26h33c4 0 6 4 4 7s-6 2-7-1M5 34h17"/></symbol>
- <symbol id="i-cap" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M9 31c0-10 6-16 14-16s14 6 14 16z"/><path style="fill:var(--icf)" d="M9 31h28l7 2c0 3-3 4-7 3H9z"/><path d="M23 15v-2"/></symbol>
- <symbol id="i-glasses" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M5 20h15v4c0 6-3 8-7.5 8S5 30 5 24zM28 20h15v4c0 6-3 8-7.5 8S28 30 28 24z"/><path d="M20 22c2.5-2 5.5-2 8 0M5 20l-2-3M43 20l2-3"/></symbol>
- <symbol id="i-sunscreen" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M15 17h18v24a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3z"/><path d="M19 8h10v9H19z"/><circle cx="24" cy="30" r="4"/><path d="M24 22v1.5M24 36.5V38M16.5 30H18M30 30h1.5"/></symbol>
+ <symbol id="u-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+ <symbol id="u-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="u-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="u-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+ <symbol id="u-gauge" viewBox="0 0 24 24"><path d="M8 3h8M9 3v15a3 3 0 0 0 6 0V3"/><path d="M9 12h6"/></symbol>
+ <!-- vêtements : grille 48, trait 2, remplissage teinté selon la famille -->
+ <symbol id="i-tshirt" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M16 7 8 11.5 4 19l6 3.5 3-3V41a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V19.5l3 3 6-3.5-4-7.5L32 7c-1.2 3-4.2 5-8 5s-6.8-2-8-5z"/><path d="m5.8 16.4 5.4 3.2M42.2 16.4l-5.4 3.2" opacity=".7"/></symbol>
+ <symbol id="i-shorts" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M11 9h26l4 28a1.6 1.6 0 0 1-1.6 1.8h-10a1.5 1.5 0 0 1-1.5-1.2L24 22l-3.9 15.6a1.5 1.5 0 0 1-1.5 1.2h-10A1.6 1.6 0 0 1 7 37z"/><path d="M11.7 14h24.6M24 14v7" opacity=".7"/></symbol>
+ <symbol id="i-cardigan" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m16 7-6 2.5-3.5 5.5L4 38l6.5 1 2-16h.5v18a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V23h.5l2 16 6.5-1-2.5-23L38 9.5 32 7c-1.2 3-4.2 5-8 5s-6.8-2-8-5z"/><path d="m16 7 8 17 8-17M24 24v19" opacity=".8"/><circle cx="26.6" cy="29" r="1.2" fill="currentColor" stroke="none"/><circle cx="26.6" cy="34" r="1.2" fill="currentColor" stroke="none"/><circle cx="26.6" cy="39" r="1.2" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-sweater" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m16 7-6 2.5-3.5 5.5L4 38l6.5 1 2-16h.5v18a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V23h.5l2 16 6.5-1-2.5-23L38 9.5 32 7c-1.2 3-4.2 5-8 5s-6.8-2-8-5z"/><path d="M13 38h22M4.4 34.4l6.4.9M43.6 34.4l-6.4.9M18.6 8.4c2 3.6 8.8 3.6 10.8 0M17 22l3.5 3.5L24 22l3.5 3.5L31 22M17 28.5l3.5 3.5 3.5-3.5 3.5 3.5 3.5-3.5" opacity=".75"/></symbol>
+ <symbol id="i-jacket" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M17 8.5 10 11l-3.5 5.5L4 39l6.5 1 2-16h.5v17a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V24h.5l2 16 6.5-1-2.5-22.5L38 11l-7-2.5L29.5 5h-11z"/><path d="M18.5 5 24 11l5.5-6M24 11v32M24 17h2.6M15.5 32l5-3M32.5 32l-5-3M13 38h22" opacity=".8"/></symbol>
+ <symbol id="i-coat" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M16.5 6.5 9.5 9.5 5.5 16 3.5 38.5a2 2 0 0 0 2 2.2l4.5.3 2-15.5V42a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V25.5l2 15.5 4.5-.3a2 2 0 0 0 2-2.2L42.5 16l-4-6.5-7-3c-1.6 3-4.5 4.5-7.5 4.5s-5.9-1.5-7.5-4.5z"/><path d="M12 18.5h24M12 26h24M12 33.5h24M12 41h24M24 11v34M5.2 24.5l6.8.8M42.8 24.5l-6.8.8M4.4 32l7.6.6M43.6 32l-7.6.6" opacity=".6"/></symbol>
+ <symbol id="i-beanie" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icw)" d="M11 30c0-11 5.5-17 13-17s13 6 13 17z"/><path style="fill:var(--icw)" d="M9 30h30a1.5 1.5 0 0 1 1.5 1.5V36a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 36v-4.5A1.5 1.5 0 0 1 9 30z"/><circle cx="24" cy="9.5" r="3.5" style="fill:var(--icw)"/><path d="M14 30v7.5M19 30v7.5M24 30v7.5M29 30v7.5M34 30v7.5" opacity=".6"/></symbol>
+ <symbol id="i-scarf" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icw)" d="M10 13c0-3 4-4.5 14-4.5S38 10 38 13v5.5c0 3-4 4.5-14 4.5S10 21.5 10 18.5z"/><path style="fill:var(--icw)" d="M26 22.5 30 39h-7.5L21 23"/><path d="M10.5 16c4 2.5 23 2.5 27 0M23.5 39v4M26.3 39v4M29 39v4" opacity=".7"/></symbol>
+ <symbol id="i-gloves" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icw)" d="M16 36V22c0-6.5 3.5-11 8.5-11S33 15.5 33 22v14zM16 26.5c-3.4-2.6-7.6-.8-6.6 3.2.4 1.6 1.6 2.7 6.6 6.3"/><path style="fill:var(--icw)" d="M15 36h19v6a1 1 0 0 1-1 1H16a1 1 0 0 1-1-1z"/><path d="M19.5 36v7M24.5 36v7M29.5 36v7" opacity=".6"/></symbol>
+ <symbol id="i-umbrella" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icr)" d="M5 24C5 13.5 13.5 7 24 7s19 6.5 19 17c-2.5-2.5-6.5-2.5-9.5 0-3-2.5-7-2.5-9.5 0-2.5-2.5-6.5-2.5-9.5 0-3-2.5-7-2.5-9.5 0z"/><path d="M24 7c-5 4-8.5 10-9.5 17M24 7c5 4 8.5 10 9.5 17" opacity=".6"/><path d="M24 24v14a4 4 0 0 1-8 0M24 7V4"/></symbol>
+ <symbol id="i-boots" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icr)" d="M14 8h12a1 1 0 0 1 1 1v20c5 0 12 2 14 6v5a1 1 0 0 1-1 1H14a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M13 37h28M13 13h14" opacity=".7"/><path d="M17 8V5h5v3"/></symbol>
+ <symbol id="i-wind" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 17h24a5 5 0 1 0-5-5M5 25h32a5 5 0 1 1-5 5M5 33h15"/></symbol>
+ <symbol id="i-cap" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--ics)" d="M8 30c0-10.5 6.5-17 15-17s14 6 14 16"/><path style="fill:var(--ics)" d="M8 30h29l7 1.5a2 2 0 0 1-.6 3.6c-3.4 1.4-6.4 1-8.4-.1H9a1 1 0 0 1-1-1z"/><path d="M23 13v-2M23 13c-3 5-4 11-3.5 17" opacity=".7"/></symbol>
+ <symbol id="i-glasses" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--ics)" d="M4 19h16v3c0 6-3 9-7.5 9S5 28 4.5 23zM28 19h16v3c-.5 6-4 9-8.5 9S28 28 28 22z"/><path d="M20 21c2.5-2 5.5-2 8 0M4 19l-2-2.5M44 19l2-2.5"/><path d="m8.5 22.5 3 3M32.5 22.5l3 3" opacity=".6"/></symbol>
+ <symbol id="i-sunscreen" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--ics)" d="M15 15h18v25a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z"/><path d="M18 6h12v9H18z"/><circle cx="24" cy="30" r="3.6"/><path d="M24 22.5v1.6M24 35.9v1.6M16.5 30h1.6M29.9 30h1.6" opacity=".7"/></symbol>
 </svg>
-<header class="band">
- <div><h1 id="title">Pluie à Kfar Eldad</h1><p class="sub" id="meta">Comparaison des modèles météo, données Open-Meteo</p></div>
- <div class="ctrl">
-  <select id="loc" data-al="aLoc" aria-label="Lieu"></select>
-  <select id="days" data-al="aDays" aria-label="Horizon"><option value="7" data-t="d7">7 jours</option><option value="10" data-t="d10">10 jours</option><option value="14" data-t="d14">14 jours</option></select>
-  <button id="lang" type="button" lang="he">עברית</button>
-  <button id="refresh" class="pri" type="button" data-t="refresh">Actualiser</button>
+
+<header class="band top">
+ <div class="bar">
+  <p class="meta" id="meta">Comparaison des modèles météo</p>
+  <div class="tools">
+   <button id="lang" type="button" lang="he">עברית</button>
+   <button id="refresh" class="iconbtn" type="button" data-al="refresh" aria-label="Actualiser"><svg class="ui"><use href="#u-refresh"/></svg></button>
+  </div>
  </div>
- <form id="other" data-al="aOther" aria-label="Autre lieu">
-  <input id="q" data-ph="q" placeholder="Nom de lieu" aria-label="Nom de lieu">
-  <button type="submit" data-t="search">Chercher</button>
-  <input id="lat" inputmode="decimal" data-ph="lat" placeholder="Latitude" aria-label="Latitude">
-  <input id="lon" inputmode="decimal" data-ph="lon" placeholder="Longitude" aria-label="Longitude">
-  <button type="button" id="useLL" data-t="use">Utiliser</button>
-  <div id="hits" role="status"></div>
- </form>
+ <h1><span id="h1a">Pluie à </span><button id="placeBtn" class="place" type="button" aria-haspopup="dialog"><span id="placeName">Kfar Eldad</span><svg class="ui"><use href="#u-chev"/></svg></button></h1>
+ <div class="seg" id="daysSeg" role="group" data-al="aDays" aria-label="Horizon"></div>
+ <div id="status" role="status">Chargement des modèles…</div>
 </header>
 
-<section class="band" style="padding-top:14px">
- <div id="status" role="status">Chargement des modèles…</div>
+<section class="band" style="padding-top:2px">
  <p class="verdict" id="verdict"></p>
- <p class="note" id="calib" style="margin:-10px 0 16px"></p>
+ <p class="note" id="calib"></p>
  <div class="kpis" id="kpis"></div>
- <div class="scroll"><div class="gauges" id="gauges"></div></div>
+ <div class="obs" id="obs" hidden></div>
+ <div class="strip"><div class="gauges" id="gauges"></div></div>
  <p class="legend" id="legend"></p>
 </section>
 
 <section class="band">
- <h2><span data-t="wearH">Comment s'habiller</span><span data-info="clothes"></span></h2>
+ <div class="wearhead">
+  <h2><span data-t="wearH">Comment s'habiller</span><span data-info="clothes"></span></h2>
+  <div class="seg" id="wearSeg" role="group"></div>
+ </div>
  <div class="wear" id="wear"></div>
 </section>
 
 <section class="band">
  <details class="more" id="more">
-  <summary data-t="moreS">Détails pour les curieux : chaque modèle, probabilités, poids</summary>
+  <summary data-t="moreS">Détails pour les curieux</summary>
   <h2 style="margin-top:18px"><span data-t="h2det">Modèle par modèle</span><span data-info="weights"></span></h2>
-  <p class="note" data-t="noteDet">Pluie prévue chaque jour (mm) par chaque modèle.</p>
+  <p class="note" data-t="noteDet"></p>
   <div class="scroll"><table id="det"></table></div>
   <h2 style="margin-top:28px"><span data-t="h2ens">Probabilités des ensembles</span><span data-info="chance"></span></h2>
-  <p class="note" data-t="noteEns">Part des variantes de chaque ensemble qui donnent au moins ce cumul dans la journée.</p>
-  <div class="seg" id="seg" role="group" data-al="aSeg" aria-label="Seuil de pluie"></div>
+  <p class="note" data-t="noteEns"></p>
+  <div class="seg" id="seg" role="group" data-al="aSeg" aria-label="Seuil de pluie" style="margin-top:12px"></div>
   <div class="scroll"><table id="ens"></table></div>
  </details>
 </section>
 
 <footer class="band">
- <div class="ctrl"><button id="copy" type="button" data-t="copy">Copier le résumé</button><span id="copied" role="status"></span></div>
- <p data-t="f1">Comment ça marche : 8 modèles météo calculent la pluie à venir, et on les combine en donnant plus de poids aux plus fiables.</p>
- <p><span data-t="f2">Les modèles en accès libre découpent la région en carrés de 7 à 55 km.</span><span data-info="res"></span></p>
- <p data-t="f4">Poids et correction calculés à partir des mesures du Service météorologique israélien (IMS).</p>
- <p><span data-t="f3a">Données</span> <a href="https://open-meteo.com/">Open-Meteo</a><span data-t="f3b"> (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA.</span></p>
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="copy" type="button" data-t="copy">Copier le résumé</button><span id="copied" role="status"></span></div>
+ <p data-t="f1"></p>
+ <p><span data-t="f2"></span><span data-info="res"></span></p>
+ <p data-t="f4"></p>
+ <p><span data-t="f3a">Données</span> <a href="https://open-meteo.com/">Open-Meteo</a><span data-t="f3b"></span></p>
 </footer>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+ <div class="sh-head"><h2 id="sheetTitle" data-t="pickTitle">Choisir un lieu</h2><button type="button" class="iconbtn" id="sheetClose" data-al="close" aria-label="Fermer"><svg class="ui"><use href="#u-close"/></svg></button></div>
+ <div class="sh-body">
+  <button type="button" class="geo" id="geo"><svg class="ui"><use href="#u-pin"/></svg><span data-t="geo">Utiliser ma position</span></button>
+  <form class="searchf" id="searchF"><input id="q" type="search" enterkeyhint="search" autocomplete="off" data-ph="q" placeholder="Chercher une ville"><button type="submit" data-t="search">Chercher</button></form>
+  <div id="hits" role="status"></div>
+  <div id="cities"></div>
+ </div>
+</dialog>
 
 <script>
 {
 const MODELS=[
- {k:"ecmwf_aifs025_single",w:3,c:1.39,fr:"ECMWF AIFS (IA)",he:"ECMWF AIFS (AI)",dfr:"Version IA du centre européen (25 km). La meilleure sur la pluie mesurée chez nous.",dhe:"גרסת הבינה המלאכותית של המרכז האירופי (25 ק״מ). הטובה ביותר בגשם שנמדד אצלנו."},
- {k:"ecmwf_ifs025",w:2,c:1.49,fr:"ECMWF IFS",he:"ECMWF IFS",dfr:"Centre européen (ECMWF), grille de 25 km. Parmi les trois meilleurs chez nous.",dhe:"המרכז האירופי (ECMWF), רשת של 25 ק״מ. מבין שלושת הטובים ביותר אצלנו."},
- {k:"gem_seamless",w:2,c:1.57,fr:"GEM (Canada)",he:"GEM (קנדה)",dfr:"Service météo canadien, 15 km. Contre toute attente, parmi les trois meilleurs chez nous.",dhe:"השירות המטאורולוגי הקנדי, 15 ק״מ. בניגוד לציפיות, מבין שלושת הטובים ביותר אצלנו."},
- {k:"ukmo_seamless",w:1.5,c:2.19,fr:"UKMO (Royaume-Uni)",he:"UKMO (בריטניה)",dfr:"Met Office britannique, 10 km. Résultats moyens chez nous.",dhe:"השירות המטאורולוגי הבריטי, 10 ק״מ. תוצאות בינוניות אצלנו."},
- {k:"meteofrance_seamless",w:1.5,c:1.99,fr:"Météo-France",he:"Météo-France (צרפת)",dfr:"ARPEGE Europe, 11 km, jusqu'à 4 jours. Résultats moyens chez nous.",dhe:"ARPEGE אירופה, 11 ק״מ, עד 4 ימים. תוצאות בינוניות אצלנו."},
- {k:"jma_seamless",w:1.5,c:1.71,fr:"JMA (Japon)",he:"JMA (יפן)",dfr:"Agence météo japonaise, maille de 55 km ici. Résultats moyens chez nous.",dhe:"סוכנות המטאורולוגיה היפנית, רשת של 55 ק״מ כאן. תוצאות בינוניות אצלנו."},
- {k:"gfs_seamless",w:0.5,c:2.75,fr:"GFS (USA)",he:"GFS (ארה״ב)",dfr:"Modèle américain (NOAA), 13 km. Chez nous, il a souvent raté les jours de forte pluie : poids faible.",dhe:"המודל האמריקאי (NOAA), 13 ק״מ. אצלנו הוא פספס לא פעם ימי גשם חזק: משקל נמוך."},
- {k:"icon_seamless",w:0.5,c:3,fr:"ICON (Allemagne)",he:"ICON (גרמניה)",dfr:"Service météo allemand (DWD), 7 km les premiers jours. Chez nous, il a fortement sous-estimé la pluie : poids faible.",dhe:"השירות המטאורולוגי הגרמני (DWD), 7 ק״מ בימים הראשונים. אצלנו הוא הציג הרבה פחות גשם ממה שירד: משקל נמוך."}];
+ {k:"ecmwf_aifs025_single",fr:"ECMWF AIFS (IA)",he:"ECMWF AIFS (AI)",dfr:"Version IA du centre européen, grille de 25 km.",dhe:"גרסת הבינה המלאכותית של המרכז האירופי, רשת של 25 ק״מ."},
+ {k:"ecmwf_ifs025",fr:"ECMWF IFS",he:"ECMWF IFS",dfr:"Centre européen (ECMWF), grille de 25 km.",dhe:"המרכז האירופי (ECMWF), רשת של 25 ק״מ."},
+ {k:"gem_seamless",fr:"GEM (Canada)",he:"GEM (קנדה)",dfr:"Service météo canadien, 15 km.",dhe:"השירות המטאורולוגי הקנדי, 15 ק״מ."},
+ {k:"ukmo_seamless",fr:"UKMO (Royaume-Uni)",he:"UKMO (בריטניה)",dfr:"Met Office britannique, 10 km.",dhe:"השירות המטאורולוגי הבריטי, 10 ק״מ."},
+ {k:"meteofrance_seamless",fr:"Météo-France",he:"Météo-France (צרפת)",dfr:"ARPEGE Europe, 11 km, jusqu'à 4 jours.",dhe:"ARPEGE אירופה, 11 ק״מ, עד 4 ימים."},
+ {k:"jma_seamless",fr:"JMA (Japon)",he:"JMA (יפן)",dfr:"Agence météo japonaise, maille de 55 km ici.",dhe:"סוכנות המטאורולוגיה היפנית, רשת של 55 ק״מ כאן."},
+ {k:"gfs_seamless",fr:"GFS (USA)",he:"GFS (ארה״ב)",dfr:"Modèle américain (NOAA), 13 km.",dhe:"המודל האמריקאי (NOAA), 13 ק״מ."},
+ {k:"icon_seamless",fr:"ICON (Allemagne)",he:"ICON (גרמניה)",dfr:"Service météo allemand (DWD), 7 km les premiers jours.",dhe:"השירות המטאורולוגי הגרמני (DWD), 7 ק״מ בימים הראשונים."}];
 const ENS=[
- {k:"ecmwf_aifs025",n:"AIFS ENS",w:3,c:1.39,dfr:"La version IA européenne relancée 51 fois.",dhe:"גרסת הבינה המלאכותית האירופית מורצת 51 פעמים."},
- {k:"ecmwf_ifs025",n:"ECMWF ENS",w:2,c:1.49,dfr:"Le modèle européen relancé 51 fois.",dhe:"המודל האירופי מורץ 51 פעמים."},
- {k:"gem_global",n:"GEM ENS",w:2,c:1.57,dfr:"Le modèle canadien relancé 21 fois.",dhe:"המודל הקנדי מורץ 21 פעמים."},
- {k:"gfs025",n:"GFS ENS",w:0.5,c:2.75,dfr:"Le modèle américain relancé 31 fois.",dhe:"המודל האמריקאי מורץ 31 פעמים."},
- {k:"icon_seamless",n:"ICON EPS",w:0.5,c:3,dfr:"Le modèle allemand relancé 40 fois, jusqu'à 7 jours.",dhe:"המודל הגרמני מורץ 40 פעמים, עד 7 ימים."}];
-const CALST=[[31.7806,35.2217],[31.6644,35.1233],[31.774,35.2961]];
-const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
-const inZone=l=>l.lon<35.33&&CALST.some(([a,b])=>km(l.lat,l.lon,a,b)<=20);
-const PRESETS=[{fr:"Kfar Eldad",he:"כפר אלדד",lat:31.6539,lon:35.2508},{fr:"Jérusalem",he:"ירושלים",lat:31.7784,lon:35.2354},{fr:"Alon Shvut",he:"אלון שבות",lat:31.6553,lon:35.1258},{fr:"Tel Aviv",he:"תל אביב",lat:32.0853,lon:34.7818}];
+ {k:"ecmwf_aifs025",d:"ecmwf_aifs025_single",n:"AIFS ENS",dfr:"La version IA européenne relancée 51 fois.",dhe:"גרסת הבינה המלאכותית האירופית מורצת 51 פעמים."},
+ {k:"ecmwf_ifs025",d:"ecmwf_ifs025",n:"ECMWF ENS",dfr:"Le modèle européen relancé 51 fois.",dhe:"המודל האירופי מורץ 51 פעמים."},
+ {k:"gem_global",d:"gem_seamless",n:"GEM ENS",dfr:"Le modèle canadien relancé 21 fois.",dhe:"המודל הקנדי מורץ 21 פעמים."},
+ {k:"gfs025",d:"gfs_seamless",n:"GFS ENS",dfr:"Le modèle américain relancé 31 fois.",dhe:"המודל האמריקאי מורץ 31 פעמים."},
+ {k:"icon_seamless",d:"icon_seamless",n:"ICON EPS",dfr:"Le modèle allemand relancé 40 fois, jusqu'à 7 jours.",dhe:"המודל הגרמני מורץ 40 פעמים, עד 7 ימים."}];
+// Calage embarqué (mis à jour chaque mois dans calib.json par le workflow GitHub)
+const CAL0={"updated":"2026-12-09","period":["2024-10-01","2026-12-08"],"weights":{"ecmwf_ifs025":2.5,"ecmwf_aifs025_single":3,"icon_seamless":1.5,"ukmo_seamless":2,"gfs_seamless":2,"meteofrance_seamless":2,"gem_seamless":2,"jma_seamless":2},"skill":{"ecmwf_ifs025":0.507,"ecmwf_aifs025_single":0.548,"icon_seamless":0.407,"ukmo_seamless":0.447,"gfs_seamless":0.444,"meteofrance_seamless":0.443,"gem_seamless":0.424,"jma_seamless":0.444},"stations":[{"id":2,"name":"AVNE ETAN","lat":32.8174,"lon":35.7622,"days":554,"mm":798,"wet":82,"f":{"ecmwf_ifs025":1.11,"ecmwf_aifs025_single":1.05,"icon_seamless":1.01,"ukmo_seamless":0.77,"gfs_seamless":1.08,"meteofrance_seamless":1.5,"gem_seamless":0.96,"jma_seamless":1.26}},{"id":10,"name":"MEROM GOLAN PICMAN","lat":33.1288,"lon":35.8045,"days":551,"mm":1176,"wet":97,"f":{"ecmwf_ifs025":1.11,"ecmwf_aifs025_single":0.94,"icon_seamless":2.3,"ukmo_seamless":1.62,"gfs_seamless":2.59,"meteofrance_seamless":1.55,"gem_seamless":1.44,"jma_seamless":1.96}},{"id":16,"name":"AFULA NIR HAEMEQ","lat":32.596,"lon":35.2769,"days":553,"mm":822,"wet":87,"f":{"ecmwf_ifs025":1.33,"ecmwf_aifs025_single":0.83,"icon_seamless":2.32,"ukmo_seamless":1.24,"gfs_seamless":1.49,"meteofrance_seamless":1.4,"gem_seamless":1.43,"jma_seamless":1.49}},{"id":21,"name":"ARIEL","lat":32.1056,"lon":35.2114,"days":555,"mm":1185,"wet":94,"f":{"ecmwf_ifs025":1.71,"ecmwf_aifs025_single":1.43,"icon_seamless":2.58,"ukmo_seamless":2.02,"gfs_seamless":1.94,"meteofrance_seamless":2,"gem_seamless":1.46,"jma_seamless":2.06}},{"id":23,"name":"JERUSALEM CENTRE","lat":31.7806,"lon":35.2217,"days":554,"mm":988,"wet":79,"f":{"ecmwf_ifs025":2.15,"ecmwf_aifs025_single":1.64,"icon_seamless":3,"ukmo_seamless":2.14,"gfs_seamless":3,"meteofrance_seamless":2.25,"gem_seamless":2.06,"jma_seamless":1.73}},{"id":24,"name":"HAR HARASHA","lat":31.9449,"lon":35.1499,"days":548,"mm":1249,"wet":94,"f":{"ecmwf_ifs025":1.82,"ecmwf_aifs025_single":1.63,"icon_seamless":3,"ukmo_seamless":2.14,"gfs_seamless":2.58,"meteofrance_seamless":2.53,"gem_seamless":1.44,"jma_seamless":2.19}},{"id":29,"name":"ARAD","lat":31.25,"lon":35.1855,"days":526,"mm":262,"wet":40,"f":{"ecmwf_ifs025":1.23,"ecmwf_aifs025_single":0.91,"icon_seamless":2.16,"ukmo_seamless":1.55,"gfs_seamless":1.45,"meteofrance_seamless":1.43,"gem_seamless":1.23,"jma_seamless":0.55}},{"id":30,"name":"GILGAL","lat":31.9973,"lon":35.4509,"days":549,"mm":314,"wet":61,"f":{"ecmwf_ifs025":0.67,"ecmwf_aifs025_single":0.7,"icon_seamless":2.15,"ukmo_seamless":1.15,"gfs_seamless":0.82,"meteofrance_seamless":0.76,"gem_seamless":1.39,"jma_seamless":0.66}},{"id":43,"name":"HAIFA TECHNION","lat":32.774,"lon":35.0225,"days":555,"mm":1373,"wet":111,"f":{"ecmwf_ifs025":1.21,"ecmwf_aifs025_single":1.12,"icon_seamless":1.27,"ukmo_seamless":1.5,"gfs_seamless":1.47,"meteofrance_seamless":1.81,"gem_seamless":1.69,"jma_seamless":1.48}},{"id":54,"name":"BET DAGAN","lat":32.0073,"lon":34.8138,"days":555,"mm":1035,"wet":85,"f":{"ecmwf_ifs025":0.85,"ecmwf_aifs025_single":1.1,"icon_seamless":1.55,"ukmo_seamless":1.42,"gfs_seamless":1.43,"meteofrance_seamless":1.29,"gem_seamless":1.58,"jma_seamless":1.8}},{"id":62,"name":"ZEFAT HAR KENAAN","lat":32.98,"lon":35.507,"days":555,"mm":1028,"wet":102,"f":{"ecmwf_ifs025":1.05,"ecmwf_aifs025_single":0.83,"icon_seamless":2.95,"ukmo_seamless":1.18,"gfs_seamless":1.87,"meteofrance_seamless":1.7,"gem_seamless":1.23,"jma_seamless":1.21}},{"id":64,"name":"ELAT","lat":29.5526,"lon":34.952,"days":553,"mm":27,"wet":6,"f":{}},{"id":65,"name":"SEDOM","lat":31.0306,"lon":35.3919,"days":545,"mm":140,"wet":28,"f":{"ecmwf_ifs025":0.54,"ecmwf_aifs025_single":0.64,"icon_seamless":1.61,"ukmo_seamless":0.6,"gfs_seamless":0.74,"meteofrance_seamless":0.59,"gem_seamless":0.64,"jma_seamless":0.51}},{"id":73,"name":"ELON","lat":33.0653,"lon":35.2173,"days":541,"mm":1255,"wet":113,"f":{"ecmwf_ifs025":1.28,"ecmwf_aifs025_single":1.01,"icon_seamless":1.27,"ukmo_seamless":1.11,"gfs_seamless":1.46,"meteofrance_seamless":1.37,"gem_seamless":1.08,"jma_seamless":1.38}},{"id":75,"name":"BEIT JIMAL","lat":31.7248,"lon":34.9762,"days":551,"mm":1045,"wet":77,"f":{"ecmwf_ifs025":1.21,"ecmwf_aifs025_single":1.54,"icon_seamless":1.69,"ukmo_seamless":1.48,"gfs_seamless":1.59,"meteofrance_seamless":1.36,"gem_seamless":1.29,"jma_seamless":2.12}},{"id":77,"name":"ROSH ZURIM","lat":31.6644,"lon":35.1233,"days":543,"mm":976,"wet":83,"f":{"ecmwf_ifs025":1.2,"ecmwf_aifs025_single":1.5,"icon_seamless":3,"ukmo_seamless":2.56,"gfs_seamless":2.78,"meteofrance_seamless":1.59,"gem_seamless":1.43,"jma_seamless":2.06}},{"id":79,"name":"DOROT","lat":31.5036,"lon":34.648,"days":555,"mm":872,"wet":75,"f":{"ecmwf_ifs025":1.56,"ecmwf_aifs025_single":1.39,"icon_seamless":2.34,"ukmo_seamless":1.75,"gfs_seamless":1.64,"meteofrance_seamless":1.38,"gem_seamless":1.65,"jma_seamless":1.35}},{"id":98,"name":"SEDE BOQER","lat":30.8702,"lon":34.795,"days":553,"mm":163,"wet":30,"f":{"ecmwf_ifs025":1.01,"ecmwf_aifs025_single":0.81,"icon_seamless":1.62,"ukmo_seamless":1.63,"gfs_seamless":1.29,"meteofrance_seamless":1.05,"gem_seamless":0.68,"jma_seamless":0.65}},{"id":106,"name":"ROSH HANIQRA","lat":33.0806,"lon":35.1079,"days":450,"mm":706,"wet":82,"f":{"ecmwf_ifs025":0.63,"ecmwf_aifs025_single":0.64,"icon_seamless":0.86,"ukmo_seamless":0.76,"gfs_seamless":0.8,"meteofrance_seamless":0.64,"gem_seamless":0.79,"jma_seamless":0.98}},{"id":107,"name":"EN HAHORESH","lat":32.3877,"lon":34.9376,"days":520,"mm":979,"wet":90,"f":{"ecmwf_ifs025":1.11,"ecmwf_aifs025_single":0.99,"icon_seamless":1.55,"ukmo_seamless":1.16,"gfs_seamless":1.23,"meteofrance_seamless":1.23,"gem_seamless":1.39,"jma_seamless":1.2}},{"id":124,"name":"ASHDOD PORT","lat":31.8342,"lon":34.6377,"days":511,"mm":821,"wet":68,"f":{"ecmwf_ifs025":1.02,"ecmwf_aifs025_single":1.2,"icon_seamless":1.29,"ukmo_seamless":0.98,"gfs_seamless":1.2,"meteofrance_seamless":1.12,"gem_seamless":1.3,"jma_seamless":1.06}},{"id":178,"name":"TEL AVIV COAST","lat":32.058,"lon":34.7588,"days":555,"mm":913,"wet":81,"f":{"ecmwf_ifs025":0.75,"ecmwf_aifs025_single":1,"icon_seamless":1.15,"ukmo_seamless":1,"gfs_seamless":1.27,"meteofrance_seamless":1.42,"gem_seamless":1.4,"jma_seamless":1.59}},{"id":208,"name":"ASHQELON PORT","lat":31.6394,"lon":34.5215,"days":555,"mm":737,"wet":66,"f":{"ecmwf_ifs025":1.08,"ecmwf_aifs025_single":1.16,"icon_seamless":0.98,"ukmo_seamless":1.35,"gfs_seamless":1.03,"meteofrance_seamless":0.53,"gem_seamless":1.25,"jma_seamless":1.14}},{"id":210,"name":"METZOKE DRAGOT","lat":31.5881,"lon":35.3916,"days":554,"mm":176,"wet":33,"f":{"ecmwf_ifs025":0.59,"ecmwf_aifs025_single":0.53,"icon_seamless":1.76,"ukmo_seamless":0.55,"gfs_seamless":0.59,"meteofrance_seamless":0.64,"gem_seamless":0.92,"jma_seamless":0.58}},{"id":218,"name":"MAALE ADUMMIM","lat":31.774,"lon":35.2961,"days":540,"mm":573,"wet":67,"f":{"ecmwf_ifs025":1.27,"ecmwf_aifs025_single":0.96,"icon_seamless":3,"ukmo_seamless":1.76,"gfs_seamless":1.97,"meteofrance_seamless":2.4,"gem_seamless":1.23,"jma_seamless":1.25}},{"id":241,"name":"KEFAR GILADI","lat":33.2404,"lon":35.5696,"days":517,"mm":1259,"wet":107,"f":{"ecmwf_ifs025":1.25,"ecmwf_aifs025_single":0.87,"icon_seamless":1.7,"ukmo_seamless":0.94,"gfs_seamless":2.35,"meteofrance_seamless":1.34,"gem_seamless":0.97,"jma_seamless":1.48}},{"id":350,"name":"LAHAV","lat":31.3812,"lon":34.8729,"days":555,"mm":622,"wet":71,"f":{"ecmwf_ifs025":1.11,"ecmwf_aifs025_single":0.99,"icon_seamless":1.71,"ukmo_seamless":0.98,"gfs_seamless":1.67,"meteofrance_seamless":1.29,"gem_seamless":1.35,"jma_seamless":1.25}},{"id":379,"name":"MIZPE RAMON","lat":30.6125,"lon":34.7967,"days":555,"mm":142,"wet":28,"f":{"ecmwf_ifs025":1.55,"ecmwf_aifs025_single":0.86,"icon_seamless":1.96,"ukmo_seamless":1.82,"gfs_seamless":1.24,"meteofrance_seamless":1.58,"gem_seamless":0.85,"jma_seamless":0.82}},{"id":411,"name":"BEER SHEVA BGU","lat":31.2642,"lon":34.8045,"days":554,"mm":478,"wet":57,"f":{"ecmwf_ifs025":1.28,"ecmwf_aifs025_single":1.07,"icon_seamless":2.17,"ukmo_seamless":1.78,"gfs_seamless":1.72,"meteofrance_seamless":1.15,"gem_seamless":1.35,"jma_seamless":0.97}},{"id":500,"name":"NAZARETH","lat":32.7104,"lon":35.3034,"days":550,"mm":1052,"wet":94,"f":{"ecmwf_ifs025":1.34,"ecmwf_aifs025_single":0.99,"icon_seamless":1.78,"ukmo_seamless":1.47,"gfs_seamless":1.68,"meteofrance_seamless":1.56,"gem_seamless":1.53,"jma_seamless":1.91}},{"id":502,"name":"TIBERIAS","lat":32.7724,"lon":35.5458,"days":555,"mm":705,"wet":83,"f":{"ecmwf_ifs025":0.82,"ecmwf_aifs025_single":0.75,"icon_seamless":3,"ukmo_seamless":0.76,"gfs_seamless":1.32,"meteofrance_seamless":0.87,"gem_seamless":1.12,"jma_seamless":0.83}},{"id":504,"name":"MIZPE MIDRAG","lat":31.4429,"lon":35.2481,"days":48,"mm":29,"wet":5,"f":{}}]};
+const DEFW={ecmwf_aifs025_single:3,ecmwf_ifs025:2.5,gem_seamless:2,ukmo_seamless:2,meteofrance_seamless:2,jma_seamless:2,gfs_seamless:2,icon_seamless:1.5};
+const STN={23:["Jérusalem centre","ירושלים מרכז"],77:["Rosh Tzurim","ראש צורים"],218:["Maalé Adoumim","מעלה אדומים"],210:["Metzoké Dragot","מצוקי דרגות"],504:["Mitzpé Midrag","מצפה מדרג"],29:["Arad","ערד"],65:["Sdom","סדום"],21:["Ariel","אריאל"],24:["Har Harasha","הר חרשה"],30:["Guilgal","גלגל"],178:["Tel Aviv côte","תל אביב חוף"],54:["Beit Dagan","בית דגן"],107:["Ein HaHoresh","עין החורש"],124:["Port d'Ashdod","נמל אשדוד"],208:["Port d'Ashkelon","נמל אשקלון"],75:["Beit Jimal","בית ג׳מאל"],43:["Haïfa Technion","חיפה טכניון"],106:["Rosh Hanikra","ראש הנקרה"],73:["Eilon","אילון"],62:["Safed Har Kenaan","צפת הר כנען"],502:["Tibériade","טבריה"],241:["Kfar Giladi","כפר גלעדי"],10:["Merom Golan","מרום גולן"],2:["Avnei Eitan","אבני איתן"],16:["Afula Nir HaEmek","עפולה ניר העמק"],500:["Nazareth","נצרת"],411:["Beer-Sheva université","באר שבע אוניברסיטה"],350:["Lahav","להב"],79:["Dorot","דורות"],98:["Sdé Boker","שדה בוקר"],379:["Mitzpé Ramon","מצפה רמון"],64:["Eilat","אילת"],22:["Jérusalem Givat Ram","ירושלים גבעת רם"],188:["Tzova","צובה"]};
+const REG=[
+ [["Jérusalem et environs","ירושלים והסביבה"],[["kfar-eldad","Kfar Eldad","כפר אלדד",31.6539,35.2508],["jerusalem","Jérusalem","ירושלים",31.7784,35.2354],["alon-shvut","Alon Shvout","אלון שבות",31.6553,35.1258],["efrat","Efrat","אפרת",31.6531,35.1497],["maale-adumim","Maalé Adoumim","מעלה אדומים",31.777,35.298],["beit-shemesh","Beit Shemesh","בית שמש",31.747,34.9881]]],
+ [["Centre","מרכז"],[["tel-aviv","Tel Aviv","תל אביב",32.0853,34.7818],["netanya","Netanya","נתניה",32.3215,34.8532],["raanana","Raanana","רעננה",32.1848,34.8713],["modiin","Modiin","מודיעין",31.8981,35.0104],["rehovot","Rehovot","רחובות",31.8948,34.8113],["ariel","Ariel","אריאל",32.1064,35.1856]]],
+ [["Côte sud","דרום מישור החוף"],[["ashdod","Ashdod","אשדוד",31.8044,34.6553],["ashkelon","Ashkelon","אשקלון",31.6688,34.5743],["sderot","Sdérot","שדרות",31.525,34.5961]]],
+ [["Nord","צפון"],[["haifa","Haïfa","חיפה",32.794,34.9896],["nahariya","Nahariya","נהריה",33.0059,35.0941],["karmiel","Karmiel","כרמיאל",32.9171,35.3049],["safed","Safed","צפת",32.9646,35.496],["tiberias","Tibériade","טבריה",32.7922,35.5312],["kiryat-shmona","Kiryat Shmona","קריית שמונה",33.2073,35.5721],["katzrin","Katzrin","קצרין",32.9925,35.6913],["afula","Afoula","עפולה",32.608,35.2896],["nazareth","Nazareth","נצרת",32.6996,35.3035]]],
+ [["Néguev et Arava","נגב וערבה"],[["beer-sheva","Beer-Sheva","באר שבע",31.253,34.7915],["arad","Arad","ערד",31.2589,35.2128],["dimona","Dimona","דימונה",31.07,35.0333],["mitzpe-ramon","Mitzpé Ramon","מצפה רמון",30.61,34.801],["eilat","Eilat","אילת",29.5577,34.9519]]]];
+const CITY=Object.fromEntries(REG.flatMap(r=>r[1]).map(([k,fr,he,lat,lon])=>[k,{k,fr,he,lat,lon}]));
+const OLDID=["kfar-eldad","jerusalem","alon-shvut","tel-aviv"];
 const TH=[1,5,10,20],SLOTS=[[7,8,9],[12,13,14],[18,19,20]];
 const HEDAYS=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
-const heIn=n=>/^[֐-׿]/.test(n)?`ב${n}`:`ב־${n}`;
+const heB=n=>/^[֐-׿]/.test(n)?"גשם ב":"גשם ב־";
 const L={
  fr:{loc:"fr-FR",dir:"ltr",other:"עברית",otherLang:"he",
-  title:n=>`Pluie à ${n}`,sub:"Comparaison des modèles météo, données Open-Meteo",
-  meta:(m,e,el,tm)=>`${m} modèles et ${e} ensembles, altitude ${el} m, mis à jour à ${tm}`,
-  d7:"7 jours",d10:"10 jours",d14:"14 jours",refresh:"Actualiser",otherLoc:"Autre lieu…",
-  q:"Nom de lieu",search:"Chercher",lat:"Latitude",lon:"Longitude",use:"Utiliser",
-  aLoc:"Lieu",aDays:"Horizon",aOther:"Autre lieu",aSeg:"Seuil de pluie",close:"Fermer",infoAria:"Explication",
-  loadDet:"Chargement des modèles…",loadEns:"Chargement des ensembles…",
+  h1a:()=>"Pluie à ",title:n=>`Pluie à ${n}`,sub:"Comparaison des modèles météo",
+  meta:(m,tm)=>`${m} modèles combinés · mis à jour à ${tm}`,
+  dshort:n=>`${n} j`,refresh:"Actualiser",aDays:"Horizon de prévision",aSeg:"Seuil de pluie",close:"Fermer",infoAria:"Explication",
+  pickTitle:"Choisir un lieu",geo:"Utiliser ma position",myPos:"Ma position",geoErr:"Position indisponible : choisis une ville.",q:"Chercher une ville",search:"Chercher",
+  loadDet:"Chargement des modèles…",loadEns:"Chargement des probabilités…",
   err:m=>`Impossible de charger les prévisions (${m}). Vérifie la connexion puis Actualiser.`,net:"réseau",empty:"réponse vide",
-  searching:"Recherche…",noHit:"Aucun résultat : entre plutôt la latitude et la longitude.",searchErr:"Recherche impossible pour le moment.",badLL:"Coordonnées invalides.",
+  searching:"Recherche…",noHit:"Aucun résultat.",searchErr:"Recherche impossible pour le moment.",
   none:n=>`Pas de pluie significative attendue sur les ${n} prochains jours.`,
   amt:["faible","modérée","abondante","très abondante"],
-  verdict:(w,a,b,v)=>`Pluie ${w} probable ${b?`du ${a} au ${b}`:`le ${a}`} : environ ${v} mm au total (prévision combinée)`,
+  verdict:(w,a,b,v)=>`Pluie ${w} probable ${b?`du ${a} au ${b}`:`le ${a}`} : environ ${v} mm au total`,
   range:(x,y)=>`, de ${x} à ${y} mm selon les modèles`,split:" Les modèles ne sont pas d'accord sur les quantités.",
-  mm:"mm",arrow:" → ",
-  kTot:(n,x,y)=>`total prévu sur ${n} jours, de ${x} à ${y} mm selon les modèles`,kEp:"épisode principal",
+  calibNote:s=>`Corrigé d'après la pluie mesurée par l'IMS à ${s}`,
+  mm:"mm",arrow:" → ",today:"Aujourd'hui",tomorrow:"Demain",nowCol:"auj.",
+  kTot:(n,x,y)=>`total sur ${n} jours, de ${x} à ${y} mm selon les modèles`,kEp:"épisode principal",
   kWet:(d,p)=>`jour le plus arrosé : ${d}${p?`, ${p} de chance d'avoir 10 mm ou plus`:""}`,
   agree:{bon:"Modèles d'accord",moyen:"Accord moyen",faible:"Modèles en désaccord"},
-  kAgree:(k,n)=>`${k} modèle${k>1?"s":""} sur ${n} proche${k>1?"s":""} de la prévision combinée`,
+  kAgree:(k,n)=>`${k} modèle${k>1?"s":""} sur ${n} proche${k>1?"s":""} de la prévision`,
   tip:(x,y,n)=>`${x} à ${y} mm selon ${n} modèles`,gust:g=>`rafales ${g}`,
-  lg1:"Chiffre : pluie prévue en mm (bleu plus foncé : 5 mm ou plus probable)",lg2:"Trait : écart entre les modèles",lg3:"% : chance de pluie",
-  wearH:"Comment s'habiller",today:"Aujourd'hui",tomorrow:"Demain",slots:["Matin","Midi","Soir"],hours:["7 h à 9 h","12 h à 14 h","18 h à 20 h"],
+  obsH:(s,k)=>`Mesuré à <b>${s}</b> (${k} km, IMS)`,obsT:"Aujourd'hui",obsY:"Hier",obsW:"7 jours",
+  lg1:"Pluie prévue en mm (plus foncé : 5 mm ou plus probable)",lg2:"Trait : écart entre modèles",lg3:"% : chance de pluie",
+  wearH:"Comment s'habiller",slots:["Matin","Midi","Soir"],hours:["7 h à 9 h","12 h à 14 h","18 h à 20 h"],
   adult:"Adulte",kid:"Enfant",feelsW:"ressenti",rainP:p=>`pluie ${p}`,windG:g=>`rafales ${g} km/h`,past:"passé",plus:" + ",
-  lv:["T-shirt et short","T-shirt","Manches longues ou t-shirt et gilet","Pull ou sweat","Veste chaude","Manteau","Gros manteau, bonnet et gants"],
-  addRain:"imperméable ou parapluie",addRainKid:"imperméable et bottes",addWind:"coupe-vent",addSun:"casquette et lunettes de soleil",addSunKid:"chapeau et crème solaire",
+  lv:["T-shirt et short","T-shirt","Manches longues ou gilet","Pull","Veste chaude","Manteau","Gros manteau, bonnet, écharpe et gants"],
+  addRain:"parapluie",addRainKid:"parapluie et bottes",addWind:"coupe-vent",addSun:"casquette et lunettes de soleil",addSunKid:"casquette et crème solaire",
   moreS:"Détails pour les curieux : chaque modèle, probabilités, poids",
-  h2det:"Modèle par modèle",noteDet:"Pluie prévue chaque jour (mm) par chaque modèle. Touche un nom pour savoir d'où vient le modèle. Un tiret : au-delà de sa portée.",
+  h2det:"Modèle par modèle",noteDet:"Pluie prévue chaque jour (mm) par chaque modèle, correction locale comprise. Touche un nom pour savoir d'où vient le modèle. Un tiret : au-delà de sa portée.",
   thModel:"Modèle",thW:"Poids",thTot:"Total",combined:"Prévision combinée",days:c=>`${c} j`,
-  weightLine:w=>`Poids dans la prévision combinée : ×${w}`,wt:w=>`×${w}`,
+  weightLine:w=>`Poids dans la prévision combinée : ×${w}.`,corrLine:c=>`Correction locale : ×${c}.`,wt:w=>`×${w}`,
   h2ens:"Probabilités des ensembles",noteEns:"Part des variantes de chaque ensemble qui donnent au moins ce cumul dans la journée. Petit chiffre : valeur du milieu en mm. Dernière colonne : total sur la période, avec sa fourchette probable.",
   thEns:"Ensemble",thCum:"Total",members:m=>`${m} variantes`,mean:"Moyenne pondérée",th:t=>`≥ ${t} mm`,cumR:(x,y)=>`${x} à ${y}`,
   copy:"Copier le résumé",copied:"Copié",copyErr:"Copie refusée par le navigateur",
   copyHead:(n,d)=>`Pluie à ${n}, prévision du ${d}`,copyLine:(d,m,x,y,p)=>`${d} : ${m} mm (${x} à ${y}), chance de pluie ${p}`,
   copyWear:(a,k)=>`Demain matin : ${a} (enfant : ${k})`,
-  f1:"Comment ça marche : 8 modèles météo du monde entier calculent la pluie à venir. On les combine en donnant plus de poids aux plus fiables. Les « ensembles » relancent un même modèle des dizaines de fois pour estimer la chance de pluie.",
-  f2:"Les modèles en accès libre découpent la région en carrés de 7 à 55 km, ce qui lisse le passage des collines au désert de Judée : à l'est de la ligne de partage des eaux, il tombe souvent un peu moins que prévu.",
-  calibNote:"Corrigé pour le secteur d'après la pluie mesurée par l'IMS",corrLine:c=>`Correction locale : ×${c}`,
-  f4:"Poids et correction calculés à partir des mesures du Service météorologique israélien (IMS). L'IMS n'est pas responsable de ce site ni de ces prévisions.",
+  f1:"Comment ça marche : 8 modèles météo du monde entier calculent la pluie à venir. On les combine en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée en Israël, et on corrige leur tendance locale. Les « ensembles » relancent un même modèle des dizaines de fois pour estimer la chance de pluie.",
+  f2:"Les modèles en accès libre découpent le pays en carrés de 7 à 55 km, ce qui lisse les contrastes entre collines, plaine et désert.",
+  f4:"Poids et corrections calculés à partir des mesures du Service météorologique israélien (IMS). L'IMS n'est pas responsable de ce site ni de ces prévisions.",
   f3a:"Données",f3b:" (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, IMS.",
   pct:p=>`${p} %`,day:d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}),
   info:{
-   combined:["Prévision combinée","On prend la pluie prévue par chaque modèle, en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée chez nous (AIFS ×3, ECMWF et GEM ×2, Met Office, Météo-France et JMA ×1,5, GFS et ICON ×0,5), puis on garde la valeur du milieu. Un modèle isolé, très sec ou très arrosé, ne fait donc pas basculer le résultat."],
+   combined:["Prévision combinée","On prend la pluie prévue par chaque modèle, en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée en Israël (voir le détail par modèle), puis on garde la valeur du milieu. Un modèle isolé, très sec ou très arrosé, ne fait donc pas basculer le résultat."],
    agree:["Accord des modèles","On regarde quelle part des modèles, selon leur poids, reste proche de la prévision combinée sur l'épisode. D'accord : la plupart donnent à peu près la même quantité. En désaccord : la pluie est probable, mais sa quantité varie beaucoup d'un modèle à l'autre."],
-   chance:["Chance de pluie","Chaque grand centre relance son modèle des dizaines de fois avec un point de départ légèrement différent : c'est un « ensemble ». Si 40 variantes sur 51 donnent de la pluie, la chance est d'environ 80 %. Le pourcentage affiché est la moyenne pondérée de 4 ensembles."],
+   chance:["Chance de pluie","Chaque grand centre relance son modèle des dizaines de fois avec un point de départ légèrement différent : c'est un « ensemble ». Si 40 variantes sur 51 donnent de la pluie, la chance est d'environ 80 %. Le pourcentage affiché est la moyenne pondérée de 5 ensembles."],
    range:["Écart entre les modèles","Le trait vertical va du modèle le plus sec au plus arrosé. Plus il est long, plus la quantité de pluie est incertaine."],
-   weights:["D'où viennent ces poids","On a comparé les prévisions passées de chaque modèle (1, 3 et 5 jours à l'avance) à la pluie mesurée par le Service météorologique israélien à Jérusalem, Rosh Tzurim et Maalé Adoumim, d'octobre 2024 à décembre 2026. Le modèle IA d'ECMWF (AIFS) a été le meilleur, suivi d'ECMWF et du canadien GEM. L'allemand ICON et l'américain GFS ont été les moins bons ici : ils comptent peu."],
-   calib:["Correction locale","Dans les collines autour de Jérusalem, tous les modèles ont sous-estimé la pluie ces deux derniers hivers : il est tombé en moyenne 1,8 fois la pluie prévue. Chaque modèle est donc multiplié par son facteur mesuré, de ×1,4 pour AIFS à ×3 pour ICON. Testée sur le début de cet hiver, cette correction a nettement réduit l'écart avec la pluie mesurée. Elle ne s'applique que dans ce secteur."],
-   res:["Résolution","Taille des carrés de la grille de calcul. Les modèles en accès libre vont de 7 à 55 km chez nous. Le Service météorologique israélien fait tourner ses propres modèles à 2,5 km (COSMO et ICON), mais son API publique ne donne que les mesures des stations, pas ces prévisions."],
-   clothes:["Comment c'est calculé","À partir de la température ressentie (qui tient compte du vent et de l'humidité), de la pluie, des rafales et du soleil, heure par heure. Pour les jeunes enfants, une couche de plus que pour un adulte. C'est un repère : chacun ajuste selon sa frilosité."]}},
+   weights:["D'où viennent ces poids","On compare chaque mois les prévisions passées de chaque modèle (1 et 3 jours à l'avance) à la pluie mesurée par une trentaine de stations de l'IMS, de la Galilée à Eilat, depuis octobre 2024. Les modèles qui ont le mieux repéré les jours de pluie reçoivent le plus de poids."],
+   calib:["Correction locale","Les modèles se trompent différemment selon les régions : ces derniers hivers, ils ont sous-estimé la pluie dans les collines et l'ont surestimée dans le désert. Pour chaque station de l'IMS, on mesure l'écart de chaque modèle ; ici, on applique la moyenne des stations à moins de 20 km, la plus proche comptant le plus. Le calage est refait chaque mois."],
+   res:["Résolution","Taille des carrés de la grille de calcul. Les modèles en accès libre vont de 7 à 55 km chez nous. Le Service météorologique israélien fait tourner ses propres modèles à 2,5 km, mais son API publique ne donne que les mesures des stations."],
+   clothes:["Comment c'est calculé","À partir de la température ressentie (qui tient compte du vent et de l'humidité), de la pluie, des rafales et du soleil, heure par heure. Pour les jeunes enfants, une couche de plus que pour un adulte. C'est un repère : chacun ajuste selon sa frilosité."],
+   obs:["Pluie mesurée","Relevés de la station automatique de l'IMS la plus proche (moins de 25 km), mis à jour toutes les 10 minutes. Les jours vont de minuit à minuit, heure d'hiver."]}},
  he:{loc:"he-IL",dir:"rtl",other:"Français",otherLang:"fr",
-  title:n=>`גשם ${heIn(n)}`,sub:"השוואת מודלים של מזג אוויר, נתוני Open-Meteo",
-  meta:(m,e,el,tm)=>`${m} מודלים ו־${e} אנסמבלים, גובה ${el} מ׳, עודכן ב־${tm}`,
-  d7:"7 ימים",d10:"10 ימים",d14:"14 ימים",refresh:"רענון",otherLoc:"מקום אחר…",
-  q:"שם מקום",search:"חיפוש",lat:"קו רוחב",lon:"קו אורך",use:"אישור",
-  aLoc:"מקום",aDays:"טווח",aOther:"מקום אחר",aSeg:"סף גשם",close:"סגירה",infoAria:"הסבר",
-  loadDet:"טוען מודלים…",loadEns:"טוען אנסמבלים…",
+  h1a:n=>heB(n),title:n=>`${heB(n)}${n}`,sub:"השוואת מודלים של מזג אוויר",
+  meta:(m,tm)=>`${m} מודלים משולבים · עודכן ב־${tm}`,
+  dshort:n=>`${n} ימים`,refresh:"רענון",aDays:"טווח התחזית",aSeg:"סף גשם",close:"סגירה",infoAria:"הסבר",
+  pickTitle:"בחירת מקום",geo:"להשתמש במיקום שלי",myPos:"המיקום שלי",geoErr:"המיקום לא זמין: בחרו עיר.",q:"חיפוש עיר",search:"חיפוש",
+  loadDet:"טוען מודלים…",loadEns:"טוען הסתברויות…",
   err:m=>`לא ניתן לטעון את התחזית (${m}). בדקו את החיבור ולחצו על רענון.`,net:"רשת",empty:"תשובה ריקה",
-  searching:"מחפש…",noHit:"לא נמצאו תוצאות: הזינו קו רוחב וקו אורך.",searchErr:"החיפוש לא זמין כרגע.",badLL:"קואורדינטות לא תקינות.",
+  searching:"מחפש…",noHit:"לא נמצאו תוצאות.",searchErr:"החיפוש לא זמין כרגע.",
   none:n=>`לא צפוי גשם משמעותי ב־${n} הימים הקרובים.`,
   amt:["חלש","מתון","משמעותי","כבד"],
-  verdict:(w,a,b,v)=>`צפוי גשם ${w} ${b?`מיום ${a} עד יום ${b}`:`ביום ${a}`}: כ־${v} מ״מ בסך הכול (תחזית משולבת)`,
+  verdict:(w,a,b,v)=>`צפוי גשם ${w} ${b?`מיום ${a} עד יום ${b}`:`ביום ${a}`}: כ־${v} מ״מ בסך הכול`,
   range:(x,y)=>`, בין ${x} ל־${y} מ״מ לפי המודלים`,split:" המודלים לא מסכימים לגבי הכמויות.",
-  mm:"מ״מ",arrow:" ← ",
-  kTot:(n,x,y)=>`סך הכול צפוי ל־${n} ימים, ${x} עד ${y} מ״מ לפי המודלים`,kEp:"האירוע העיקרי",
+  calibNote:s=>`מתוקן לפי הגשם שמדד השירות המטאורולוגי בתחנות: ${s}`,
+  mm:"מ״מ",arrow:" ← ",today:"היום",tomorrow:"מחר",nowCol:"היום",
+  kTot:(n,x,y)=>`סך הכול ל־${n} ימים, ${x} עד ${y} מ״מ לפי המודלים`,kEp:"האירוע העיקרי",
   kWet:(d,p)=>`היום הגשום ביותר: יום ${d}${p?`, סיכוי של ${p} ל־10 מ״מ ומעלה`:""}`,
   agree:{bon:"המודלים מסכימים",moyen:"הסכמה חלקית",faible:"המודלים חלוקים"},
-  kAgree:(k,n)=>`${k} מתוך ${n} מודלים קרובים לתחזית המשולבת`,
+  kAgree:(k,n)=>`${k} מתוך ${n} מודלים קרובים לתחזית`,
   tip:(x,y,n)=>`${x} עד ${y} מ״מ לפי ${n} מודלים`,gust:g=>`משבים ${g}`,
-  lg1:"מספר: כמות הגשם הצפויה במ״מ (כחול כהה יותר: סביר ל־5 מ״מ ומעלה)",lg2:"קו: הפער בין המודלים",lg3:"%: סיכוי לגשם",
-  wearH:"איך להתלבש",today:"היום",tomorrow:"מחר",slots:["בוקר","צהריים","ערב"],hours:["7:00 עד 9:00","12:00 עד 14:00","18:00 עד 20:00"],
+  obsH:(s,k)=>`נמדד ב<b>${s}</b> (${k} ק״מ, השירות המטאורולוגי)`,obsT:"היום",obsY:"אתמול",obsW:"7 ימים",
+  lg1:"גשם צפוי במ״מ (כהה יותר: סביר ל־5 מ״מ ומעלה)",lg2:"קו: הפער בין המודלים",lg3:"%: סיכוי לגשם",
+  wearH:"איך להתלבש",slots:["בוקר","צהריים","ערב"],hours:["7:00 עד 9:00","12:00 עד 14:00","18:00 עד 20:00"],
   adult:"מבוגר",kid:"ילד",feelsW:"מורגש",rainP:p=>`גשם ${p}`,windG:g=>`משבים ${g} קמ״ש`,past:"עבר",plus:" + ",
-  lv:["טישרט ומכנסיים קצרים","טישרט","שרוול ארוך או טישרט וקרדיגן","סוודר או סווטשירט","ז׳קט חם","מעיל","מעיל חם, כובע צמר וכפפות"],
-  addRain:"מעיל גשם או מטרייה",addRainKid:"מעיל גשם ומגפיים",addWind:"מעיל רוח",addSun:"כובע ומשקפי שמש",addSunKid:"כובע וקרם הגנה",
+  lv:["טישרט ומכנסיים קצרים","טישרט","שרוול ארוך או קרדיגן","סוודר","ז׳קט חם","מעיל","מעיל חם, כובע צמר, צעיף וכפפות"],
+  addRain:"מטרייה",addRainKid:"מטרייה ומגפיים",addWind:"מעיל רוח",addSun:"כובע ומשקפי שמש",addSunKid:"כובע וקרם הגנה",
   moreS:"פרטים למתעניינים: כל מודל, הסתברויות ומשקלים",
-  h2det:"לפי מודל",noteDet:"כמות הגשם היומית (מ״מ) לפי כל מודל. לחצו על שם כדי לדעת מאיפה המודל. מקף: מעבר לטווח שלו.",
+  h2det:"לפי מודל",noteDet:"כמות הגשם היומית (מ״מ) לפי כל מודל, כולל התיקון המקומי. לחצו על שם כדי לדעת מאיפה המודל. מקף: מעבר לטווח שלו.",
   thModel:"מודל",thW:"משקל",thTot:"סה״כ",combined:"תחזית משולבת",days:c=>`${c} ימים`,
-  weightLine:w=>`משקל בתחזית המשולבת: פי ${w}`,wt:w=>`פי ${w}`,
+  weightLine:w=>`משקל בתחזית המשולבת: פי ${w}.`,corrLine:c=>`תיקון מקומי: פי ${c}.`,wt:w=>`פי ${w}`,
   h2ens:"הסתברויות האנסמבלים",noteEns:"שיעור הגרסאות בכל אנסמבל שנותנות לפחות כמות זו ביום. מספר קטן: הערך האמצעי במ״מ. עמודה אחרונה: סך הכול לתקופה, עם הטווח הסביר.",
   thEns:"אנסמבל",thCum:"סה״כ",members:m=>`${m} גרסאות`,mean:"ממוצע משוקלל",th:t=>`${t} מ״מ ומעלה`,cumR:(x,y)=>`${x} עד ${y}`,
   copy:"העתקת סיכום",copied:"הועתק",copyErr:"הדפדפן חסם את ההעתקה",
-  copyHead:(n,d)=>`גשם ${heIn(n)}, תחזית מ־${d}`,copyLine:(d,m,x,y,p)=>`יום ${d}: ${m} מ״מ (${x} עד ${y}), סיכוי לגשם ${p}`,
+  copyHead:(n,d)=>`${heB(n)}${n}, תחזית מ־${d}`,copyLine:(d,m,x,y,p)=>`יום ${d}: ${m} מ״מ (${x} עד ${y}), סיכוי לגשם ${p}`,
   copyWear:(a,k)=>`מחר בבוקר: ${a} (ילד: ${k})`,
-  f1:"איך זה עובד: 8 מודלים של מזג אוויר מרחבי העולם מחשבים את הגשם הצפוי. משלבים אותם ונותנים משקל גבוה יותר לאמינים יותר. ה״אנסמבלים״ מריצים את אותו מודל עשרות פעמים כדי להעריך את הסיכוי לגשם.",
-  f2:"המודלים הפתוחים מחלקים את האזור למשבצות של 7 עד 55 ק״מ, וכך מחליקים את המעבר מההרים למדבר יהודה: מזרחית לקו פרשת המים יורד לרוב מעט פחות מהתחזית.",
-  calibNote:"מתוקן לאזור לפי הגשם שמדד השירות המטאורולוגי",corrLine:c=>`תיקון מקומי: פי ${c}`,
-  f4:"המשקלים והתיקון חושבו מנתוני השירות המטאורולוגי. השירות המטאורולוגי אינו אחראי לאתר זה ולתחזיות שבו.",
-  f3a:"נתונים:",f3b:" (CC BY 4.0): ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, IMS.",
+  f1:"איך זה עובד: 8 מודלים של מזג אוויר מרחבי העולם מחשבים את הגשם הצפוי. משלבים אותם ונותנים משקל גבוה יותר לאלה שחזו הכי טוב את הגשם שנמדד בישראל, ומתקנים את הנטייה המקומית שלהם. ה״אנסמבלים״ מריצים את אותו מודל עשרות פעמים כדי להעריך את הסיכוי לגשם.",
+  f2:"המודלים הפתוחים מחלקים את הארץ למשבצות של 7 עד 55 ק״מ, וכך מחליקים את ההבדלים בין הרים, מישור ומדבר.",
+  f4:"המשקלים והתיקונים חושבו מנתוני השירות המטאורולוגי. השירות המטאורולוגי אינו אחראי לאתר זה ולתחזיות שבו.",
+  f3a:"נתונים:",f3b:" (CC BY 4.0): ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, השירות המטאורולוגי.",
   pct:p=>`${p}%`,day:d=>`${HEDAYS[d.getDay()]} ${d.getDate()}`,
   info:{
-   combined:["תחזית משולבת","לוקחים את כמות הגשם שכל מודל צופה, נותנים משקל גבוה יותר למודלים שחזו הכי טוב את הגשם שנמדד אצלנו (המשקל של כל מודל מופיע בפרטים למתעניינים), ובוחרים את הערך האמצעי. כך מודל בודד, יבש מאוד או גשום מאוד, לא מטה את התוצאה."],
+   combined:["תחזית משולבת","לוקחים את כמות הגשם שכל מודל צופה, נותנים משקל גבוה יותר למודלים שחזו הכי טוב את הגשם שנמדד בישראל (ראו בפרטים לפי מודל), ובוחרים את הערך האמצעי. כך מודל בודד, יבש מאוד או גשום מאוד, לא מטה את התוצאה."],
    agree:["הסכמה בין המודלים","בודקים איזה חלק מהמודלים, לפי המשקל שלהם, קרוב לתחזית המשולבת באירוע. מסכימים: רובם נותנים בערך אותה כמות. חלוקים: הגשם סביר, אבל הכמות משתנה מאוד בין המודלים."],
-   chance:["סיכוי לגשם","כל מרכז גדול מריץ את המודל שלו עשרות פעמים עם נקודת פתיחה שונה מעט: זה ״אנסמבל״. אם 40 מתוך 51 גרסאות נותנות גשם, הסיכוי הוא כ־80%. האחוז המוצג הוא ממוצע משוקלל של 4 אנסמבלים."],
+   chance:["סיכוי לגשם","כל מרכז גדול מריץ את המודל שלו עשרות פעמים עם נקודת פתיחה שונה מעט: זה ״אנסמבל״. אם 40 מתוך 51 גרסאות נותנות גשם, הסיכוי הוא כ־80%. האחוז המוצג הוא ממוצע משוקלל של 5 אנסמבלים."],
    range:["פער בין המודלים","הקו האנכי נמתח מהמודל היבש ביותר ועד הגשום ביותר. ככל שהוא ארוך יותר, כמות הגשם פחות ודאית."],
-   weights:["מאיפה המשקלים","השווינו את התחזיות הקודמות של כל מודל (יום, 3 ו־5 ימים מראש) לגשם שמדד השירות המטאורולוגי בירושלים, בראש צורים ובמעלה אדומים, מאוקטובר 2024 עד דצמבר 2026. מודל הבינה המלאכותית של ECMWF ‏(AIFS) היה הטוב ביותר, אחריו ECMWF והמודל הקנדי GEM. ‏ICON הגרמני ו־GFS האמריקאי היו החלשים ביותר כאן, ולכן משקלם נמוך."],
-   calib:["תיקון מקומי","באזור ההרים סביב ירושלים כל המודלים צפו פחות גשם ממה שירד בשני החורפים האחרונים: בממוצע ירד פי 1.8 מהתחזית. לכן כל מודל מוכפל במקדם שנמדד עבורו, מ־1.4 ל־AIFS ועד 3 ל־ICON. בבדיקה על תחילת החורף הנוכחי התיקון צמצם מאוד את הפער מול הגשם שנמדד. הוא חל רק באזור הזה."],
-   res:["רזולוציה","גודל המשבצות ברשת החישוב. המודלים הפתוחים נעים אצלנו בין 7 ל־55 ק״מ. השירות המטאורולוגי מריץ מודלים משלו ב־2.5 ק״מ (COSMO ו־ICON), אבל ה־API הציבורי שלו נותן רק מדידות מתחנות, לא את התחזיות האלה."],
-   clothes:["איך זה מחושב","לפי הטמפרטורה המורגשת (שמביאה בחשבון רוח ולחות), הגשם, המשבים והשמש, שעה אחר שעה. לילדים קטנים: שכבה אחת יותר ממבוגר. זו נקודת התייחסות, כל אחד מתאים לעצמו."]}}
+   weights:["מאיפה המשקלים","כל חודש משווים את התחזיות הקודמות של כל מודל (יום ו־3 ימים מראש) לגשם שנמדד בכשלושים תחנות של השירות המטאורולוגי, מהגליל ועד אילת, מאז אוקטובר 2024. המודלים שזיהו הכי טוב את ימי הגשם מקבלים את המשקל הגבוה ביותר."],
+   calib:["תיקון מקומי","המודלים טועים בצורה שונה לפי האזור: בחורפים האחרונים הם צפו פחות גשם מדי בהרים ויותר מדי במדבר. לכל תחנה של השירות המטאורולוגי מודדים את הסטייה של כל מודל; כאן משתמשים בממוצע של התחנות במרחק של עד 20 ק״מ, והקרובה ביותר משפיעה הכי הרבה. הכיול מתעדכן כל חודש."],
+   res:["רזולוציה","גודל המשבצות ברשת החישוב. המודלים הפתוחים נעים אצלנו בין 7 ל־55 ק״מ. השירות המטאורולוגי מריץ מודלים משלו ב־2.5 ק״מ, אבל ה־API הציבורי שלו נותן רק מדידות מתחנות."],
+   clothes:["איך זה מחושב","לפי הטמפרטורה המורגשת (שמביאה בחשבון רוח ולחות), הגשם, המשבים והשמש, שעה אחר שעה. לילדים קטנים: שכבה אחת יותר ממבוגר. זו נקודת התייחסות, כל אחד מתאים לעצמו."],
+   obs:["גשם שנמדד","מדידות התחנה האוטומטית הקרובה ביותר של השירות המטאורולוגי (פחות מ־25 ק״מ), מתעדכנות כל 10 דקות. הימים נמדדים מחצות לחצות, שעון חורף."]}}
 };
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const st={loc:{id:0},days:10,th:5,R:null,W:null,lang:"fr"};
+const st={loc:{k:"kfar-eldad"},days:10,th:5,R:null,W:null,lang:"fr",wearDay:0,cal:CAL0,obs:null};
 const T=()=>L[st.lang];
 const fmt=v=>v==null||!isFinite(v)?"–":v<9.95?(Math.round(v*10)/10).toLocaleString(T().loc):String(Math.round(v));
 const num=v=>v.toLocaleString(T().loc);
@@ -297,7 +378,17 @@ const share=(s,t)=>s.filter(v=>v>=t).length/s.length;
 const wmed=pairs=>{const s=pairs.filter(p=>p[0]!=null).sort((a,b)=>a[0]-b[0]);if(!s.length)return null;const W=s.reduce((a,p)=>a+p[1],0);let acc=0;for(let i=0;i<s.length;i++){acc+=s[i][1];if(acc>W/2+1e-9)return s[i][0];if(Math.abs(acc-W/2)<1e-9&&s[i+1])return (s[i][0]+s[i+1][0])/2}return s[s.length-1][0]};
 const dayLbl=d=>T().day(new Date(d+"T12:00:00"));
 const tint=x=>`background:color-mix(in srgb,var(--rain) ${Math.round(x*100)}%,transparent)${x>.5?";color:#fff":""}`;
-const place=l=>l.id!=null&&PRESETS[l.id]?{n:PRESETS[l.id][st.lang],lat:PRESETS[l.id].lat,lon:PRESETS[l.id].lon}:l;
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+const place=l=>l.k&&CITY[l.k]?{n:CITY[l.k][st.lang],lat:CITY[l.k].lat,lon:CITY[l.k].lon}:{n:l.geo?T().myPos:l.n,lat:l.lat,lon:l.lon};
+const stName=(id,raw)=>STN[id]?STN[id][st.lang==="he"?1:0]:String(raw||id).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+const weight=k=>(st.cal&&st.cal.weights&&st.cal.weights[k])||DEFW[k]||1;
+// Correction locale : moyenne des facteurs des stations IMS à moins de 20 km, pondérée par l'inverse du carré de la distance
+const calStation=p=>{
+ const near=((st.cal&&st.cal.stations)||[]).filter(x=>x.f&&Object.keys(x.f).length).map(x=>({...x,d:km(p.lat,p.lon,x.lat,x.lon)})).filter(x=>x.d<=20).sort((a,b)=>a.d-b.d);
+ if(!near.length)return null;
+ const f={};for(const M of MODELS){let a=0,b=0;for(const x of near){if(x.f[M.k]==null)continue;const w=1/Math.max(1,x.d)**2;a+=x.f[M.k]*w;b+=w}if(b)f[M.k]=Math.round(a/b*100)/100}
+ return {f,near};
+};
 let popN=0;
 const popBox=(id,title,text)=>`<div id="${id}" popover class="pop" role="dialog"><b>${esc(title)}</b><p>${esc(text)}</p><button type="button" popovertarget="${id}" popovertargetaction="hide">${esc(T().close)}</button></div>`;
 const info=key=>{const [a,b]=T().info[key],id=`p${++popN}`;return `<button type="button" class="i" popovertarget="${id}" aria-label="${esc(T().infoAria+" : "+a)}">?</button>${popBox(id,a,b)}`};
@@ -306,27 +397,29 @@ const mountInfo=()=>document.querySelectorAll("[data-info]").forEach(el=>{el.inn
 
 try{
  const s=JSON.parse(localStorage.getItem("pluie-loc")||"null");
- if(s&&s.id!=null&&PRESETS[s.id])st.loc={id:s.id};
- else if(s&&isFinite(s.lat)&&isFinite(s.lon)){const i=PRESETS.findIndex(p=>p.lat===s.lat&&p.lon===s.lon);st.loc=i>=0?{id:i}:{n:String(s.n||""),lat:s.lat,lon:s.lon}}
+ if(s&&s.k&&CITY[s.k])st.loc={k:s.k};
+ else if(s&&s.id!=null&&OLDID[s.id])st.loc={k:OLDID[s.id]};
+ else if(s&&isFinite(s.lat)&&isFinite(s.lon))st.loc={n:String(s.n||""),lat:s.lat,lon:s.lon,geo:!!s.geo};
  const d=+localStorage.getItem("pluie-days");if([7,10,14].includes(d))st.days=d;
  const lg=localStorage.getItem("pluie-lang");if(L[lg])st.lang=lg;
  else if((navigator.language||"").toLowerCase().startsWith("he"))st.lang="he";
  if(localStorage.getItem("pluie-more")==="1")$("#more").open=true;
 }catch(e){}
-try{const q=new URLSearchParams(location.search).get("lang");if(L[q])st.lang=q}catch(e){}
+try{const q=new URLSearchParams(location.search);if(L[q.get("lang")])st.lang=q.get("lang");const c=q.get("lieu");if(c&&CITY[c])st.loc={k:c}}catch(e){}
 const save=()=>{try{localStorage.setItem("pluie-loc",JSON.stringify(st.loc));localStorage.setItem("pluie-days",String(st.days));localStorage.setItem("pluie-lang",st.lang)}catch(e){}};
+const calP=fetch("calib.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.weights&&(!st.cal||c.updated>=st.cal.updated))st.cal=c}).catch(()=>{});
 
-async function getDet(loc,days){
+async function getDet(loc,days,cs){
  const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&models=${MODELS.map(m=>m.k).join(",")}&timezone=auto&forecast_days=${days}`;
  const j=await (await fetch(u)).json();
  if(j.error||!j.daily)throw new Error(j.reason||T().empty);
  const d=j.daily,g=(k,m)=>d[k+"_"+m]||d.time.map(()=>null);
- return {time:d.time,elev:j.elevation,m:MODELS.map(M=>({...M,p:g("precipitation_sum",M.k).map(v=>v==null?null:Math.max(0,v)*(inZone(loc)?M.c:1)),tx:g("temperature_2m_max",M.k),tn:g("temperature_2m_min",M.k),gu:g("wind_gusts_10m_max",M.k)})).filter(m=>m.p.some(v=>v!=null))};
+ return {time:d.time,elev:j.elevation,m:MODELS.map(M=>{const c=(cs&&cs.f[M.k])||1;return {...M,w:weight(M.k),c,p:g("precipitation_sum",M.k).map(v=>v==null?null:Math.max(0,v)*c),tx:g("temperature_2m_max",M.k),tn:g("temperature_2m_min",M.k),gu:g("wind_gusts_10m_max",M.k)}}).filter(m=>m.p.some(v=>v!=null))};
 }
 
-async function getEns(loc,days,TM){
+async function getEns(loc,days,TM,cs){
  return Promise.all(ENS.map(async E=>{
-  const e={...E,members:0,byDay:TM.map(()=>null),tot:[],cov:0};
+  const c=(cs&&cs.f[E.d])||1,e={...E,w:weight(E.d),c,members:0,byDay:TM.map(()=>null),tot:[],cov:0};
   try{
    const j=await (await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${loc.lat}&longitude=${loc.lon}&hourly=precipitation&models=${E.k}&timezone=auto&forecast_days=${days}`)).json();
    if(j.error||!j.hourly)return e;
@@ -335,7 +428,7 @@ async function getEns(loc,days,TM){
    const ref=h[keys[0]];let last=-1;ref.forEach((v,i)=>{if(v!=null)last=i});
    const idx=TM.map(d=>{const a=[];h.time.forEach((t,i)=>{if(t.startsWith(d))a.push(i)});return a});
    const ok=idx.map(a=>a.length>0&&a[a.length-1]-5<=last);
-   const cf=inZone(loc)?E.c:1,mat=keys.map(key=>idx.map((a,di)=>{if(!ok[di])return null;let s=0;for(const i of a)s+=h[key][i]||0;return s*cf}));
+   const mat=keys.map(key=>idx.map((a,di)=>{if(!ok[di])return null;let s=0;for(const i of a)s+=h[key][i]||0;return s*c}));
    e.members=keys.length;e.cov=ok.filter(Boolean).length;
    e.byDay=TM.map((_,di)=>ok[di]?mat.map(r=>r[di]).sort((x,y)=>x-y):null);
    e.tot=mat.map(r=>r.reduce((a,v)=>a+(v||0),0)).sort((x,y)=>x-y);
@@ -358,7 +451,11 @@ async function getWear(loc){
  }));
 }
 
-const LV_IC=[["tshirt","shorts"],["tshirt"],["longsleeve"],["sweater"],["jacket"],["coat"],["coat","beanie","gloves"]];
+async function getObs(loc){
+ try{const r=await fetch(`api/obs?lat=${loc.lat.toFixed(3)}&lon=${loc.lon.toFixed(3)}`);if(!r.ok)return null;const j=await r.json();return j&&j.station?j:null}catch(e){return null}
+}
+
+const LV_IC=[["tshirt","shorts"],["tshirt"],["cardigan"],["sweater"],["jacket"],["coat"],["coat","beanie","scarf","gloves"]];
 function advice(s,kid){
  const t=T(),f=s.f;if(f==null)return {ic:[],txt:"–"};
  let l=f>=27?0:f>=22?1:f>=18?2:f>=14?3:f>=10?4:f>=5?5:6;if(kid)l=Math.min(6,l+1);
@@ -410,26 +507,26 @@ function verdictText(R){
 function render(){
  const R=st.R,{days,ep,agree,tot}=R,n=days.length,t=T();
  $("#verdict").textContent=verdictText(R);
- $("#calib").innerHTML=R.cal?esc(t.calibNote)+info("calib"):"";
+ $("#calib").innerHTML=R.cs?esc(t.calibNote(R.cs.near.slice(0,3).map(x=>stName(x.id,x.name)).join(", ")))+info("calib"):"";
  const k=[];
  if(tot.n)k.push([`${fmt(tot.med)} ${t.mm}`,t.kTot(n,fmt(tot.min),fmt(tot.max)),"combined"]);
- if(ep)k.push([ep.a===ep.b?dayLbl(days[ep.a].t):dayLbl(days[ep.a].t)+t.arrow+dayLbl(days[ep.b].t),t.kEp,null]);
+ const nw=x=>`<span class="nw">${esc(x)}</span>`;
+ if(ep)k.push([ep.a===ep.b?nw(dayLbl(days[ep.a].t)):nw(dayLbl(days[ep.a].t))+esc(t.arrow)+nw(dayLbl(days[ep.b].t)),t.kEp,null,true]);
  const wet=days.reduce((b,d)=>(d.med||0)>(b.med||0)?d:b,days[0]);
  if(wet&&(wet.med||0)>=1)k.push([`${fmt(wet.med)} ${t.mm}`,t.kWet(dayLbl(wet.t),wet.pr[10]!=null?pct(wet.pr[10]):""),null]);
  if(agree)k.push([t.agree[agree.lvl],t.kAgree(agree.k,agree.n),"agree"]);
- $("#kpis").innerHTML=k.map(([b,s,ik])=>`<div class="kpi"><b>${esc(b)}${ik?info(ik):""}</b><span>${esc(s)}</span></div>`).join("");
+ $("#kpis").innerHTML=k.map(([b,s,ik,raw])=>`<div class="kpi"><b style="flex-wrap:wrap;column-gap:.25em">${raw?b:esc(b)}${ik?info(ik):""}</b><span>${esc(s)}</span></div>`).join("");
  const top=Math.max(10,...days.map(d=>d.max||0));
- const G=$("#gauges");G.style.gridTemplateColumns=`repeat(${n},minmax(50px,1fr))`;
- G.innerHTML=days.map(d=>{
+ $("#gauges").innerHTML=days.map((d,i)=>{
   const h=(d.med||0)/top*100,lo=(d.min||0)/top*100,hi=(d.max||0)/top*100,p5=d.pr[5];
   const col=`color-mix(in srgb,var(--rain) ${Math.round(30+70*(p5==null?.5:p5))}%,var(--panel))`;
-  return `<div class="g"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(t.tip(fmt(d.min),fmt(d.max),d.n))}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>1&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(dayLbl(d.t))}</span><span class="p">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`<bdi dir="ltr">${Math.round(d.tn)}° / ${Math.round(d.tx)}°</bdi>`}</span>${d.gu>=50?`<span class="w">${esc(t.gust(Math.round(d.gu)))}</span>`:""}</div>`;
+  return `<div class="g${i===0?" now":""}"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(t.tip(fmt(d.min),fmt(d.max),d.n))}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>1&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(i===0?t.nowCol:dayLbl(d.t))}</span><span class="p pc">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`<bdi dir="ltr">${Math.round(d.tn)}° ${Math.round(d.tx)}°</bdi>`}</span>${d.gu>=50?`<span class="w">${esc(t.gust(Math.round(d.gu)))}</span>`:""}</div>`;
  }).join("");
- $("#legend").innerHTML=`<span><i></i>${esc(t.lg1)}${info("combined")}</span><span><i style="width:3px;background:var(--deep);opacity:.5"></i>${esc(t.lg2)}${info("range")}</span><span>${esc(t.lg3)}${info("chance")}</span>`;
+ $("#legend").innerHTML=`<span><i></i>${esc(t.lg1)}${info("combined")}</span><span><i style="width:3px;border-radius:2px;background:var(--deep);opacity:.5"></i>${esc(t.lg2)}${info("range")}</span><span>${esc(t.lg3)}${info("chance")}</span>`;
  const head=`<thead><tr><th>${esc(t.thModel)}</th><th>${esc(t.thW)}</th>${days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>${esc(t.thTot)}</th></tr></thead>`;
- $("#det").innerHTML=head+"<tbody>"+R.det.m.map(m=>{
+ $("#det").innerHTML=head+"<tbody>"+R.det.m.slice().sort((a,b)=>b.w-a.w).map(m=>{
   const cov=m.p.filter(v=>v!=null).length,tt=m.p.reduce((a,v)=>a+(v||0),0),nm=st.lang==="he"?m.he:m.fr;
-  return `<tr><td>${nameBtn(nm,(st.lang==="he"?m.dhe:m.dfr)+" "+t.weightLine(num(m.w))+(R.cal?" "+t.corrLine(num(m.c)):""))}</td><td>${esc(t.wt(num(m.w)))}</td>${m.p.map(v=>`<td style="${v==null?"":tint(Math.min(1,v/20)*.9)}">${fmt(v)}</td>`).join("")}<td><b>${fmt(tt)}</b>${cov<n?`<small>${esc(t.days(cov))}</small>`:""}</td></tr>`;
+  return `<tr><td>${nameBtn(nm,(st.lang==="he"?m.dhe:m.dfr)+" "+t.weightLine(num(m.w))+(m.c!==1?" "+t.corrLine(num(m.c)):""))}</td><td>${esc(t.wt(num(m.w)))}</td>${m.p.map(v=>`<td style="${v==null?"":tint(Math.min(1,v/20)*.9)}">${fmt(v)}</td>`).join("")}<td><b>${fmt(tt)}</b>${cov<n?`<small>${esc(t.days(cov))}</small>`:""}</td></tr>`;
  }).join("")+`<tr><td>${esc(t.combined)}</td><td></td>${days.map(d=>`<td>${fmt(d.med)}</td>`).join("")}<td>${tot.n?fmt(tot.med):"–"}</td></tr></tbody>`;
  renderEns();
 }
@@ -438,14 +535,33 @@ function renderEns(){
  const R=st.R,t=T();if(!R)return;
  $("#seg").innerHTML=TH.map(x=>`<button type="button" data-th="${x}" aria-pressed="${x===st.th}">${esc(t.th(x))}</button>`).join("");
  const head=`<thead><tr><th>${esc(t.thEns)}</th>${R.days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>${esc(t.thCum)}</th></tr></thead>`;
- const rows=R.ens.filter(e=>e.members).map(e=>`<tr><td>${nameBtn(e.n,(st.lang==="he"?e.dhe:e.dfr)+" "+t.weightLine(num(e.w))+(R.cal?" "+t.corrLine(num(e.c)):""))}<small>${esc(t.members(e.members))}</small></td>${e.byDay.map(s=>{if(!s)return"<td>–</td>";const p=share(s,st.th);return `<td style="${tint(p*.85)}">${pct(p)}<small>${fmt(qt(s,.5))}</small></td>`}).join("")}<td>${e.tot.length?`<b>${fmt(qt(e.tot,.5))}</b><small>${esc(t.cumR(fmt(qt(e.tot,.1)),fmt(qt(e.tot,.9))))}${e.cov<R.days.length?esc(", "+t.days(e.cov)):""}</small>`:"–"}</td></tr>`).join("");
+ const rows=R.ens.filter(e=>e.members).map(e=>`<tr><td>${nameBtn(e.n,(st.lang==="he"?e.dhe:e.dfr)+" "+t.weightLine(num(e.w))+(e.c!==1?" "+t.corrLine(num(e.c)):""))}<small>${esc(t.members(e.members))}</small></td>${e.byDay.map(s=>{if(!s)return"<td>–</td>";const p=share(s,st.th);return `<td style="${tint(p*.85)}">${pct(p)}<small>${fmt(qt(s,.5))}</small></td>`}).join("")}<td>${e.tot.length?`<b>${fmt(qt(e.tot,.5))}</b><small>${esc(t.cumR(fmt(qt(e.tot,.1)),fmt(qt(e.tot,.9))))}${e.cov<R.days.length?esc(", "+t.days(e.cov)):""}</small>`:"–"}</td></tr>`).join("");
  $("#ens").innerHTML=head+"<tbody>"+rows+`<tr><td>${esc(t.mean)}</td>${R.days.map(d=>`<td>${pct(d.pr[st.th])}</td>`).join("")}<td></td></tr></tbody>`;
 }
 
 function renderWear(){
- const W=st.W,t=T(),el=$("#wear");
- if(!W){el.innerHTML="";return}
- el.innerHTML=W.map((slots,di)=>`<div class="day"><h3>${esc(di?t.tomorrow:t.today)} <span>${esc(dayLbl(slots[0].d))}</span></h3>${slots.map(s=>`<div class="slot${s.past?" past":""}"><div class="h"><b>${esc(t.slots[s.si])}</b><span>${esc(t.hours[s.si])}</span>${s.t!=null?`<span><bdi dir="ltr">${Math.round(s.t)}°</bdi>, ${esc(t.feelsW)} <bdi dir="ltr">${Math.round(s.f)}°</bdi></span>`:""}${(s.pp??0)>=20?`<span>${esc(t.rainP(pct(s.pp/100)))}</span>`:""}${(s.g??0)>=40?`<span>${esc(t.windG(Math.round(s.g)))}</span>`:""}${s.past?`<span>${esc(t.past)}</span>`:""}</div><div class="who">${who(t.adult,advice(s,false))}${who(t.kid,advice(s,true))}</div></div>`).join("")}</div>`).join("");
+ const W=st.W,t=T(),el=$("#wear"),sg=$("#wearSeg");
+ if(!W){el.innerHTML="";sg.innerHTML="";return}
+ sg.innerHTML=[t.today,t.tomorrow].map((x,i)=>`<button type="button" data-wd="${i}" aria-pressed="${i===st.wearDay}">${esc(x)}</button>`).join("");
+ el.innerHTML=W.map((slots,di)=>`<div class="day${di===st.wearDay?" on":""}"><h3>${esc(di?t.tomorrow:t.today)} <span>${esc(dayLbl(slots[0].d))}</span></h3>${slots.map(s=>`<div class="slot${s.past?" past":""}"><div class="h"><b>${esc(t.slots[s.si])}</b><span>${esc(t.hours[s.si])}</span>${s.t!=null?`<span><bdi dir="ltr">${Math.round(s.t)}°</bdi>, ${esc(t.feelsW)} <bdi dir="ltr">${Math.round(s.f)}°</bdi></span>`:""}${(s.pp??0)>=20?`<span>${esc(t.rainP(pct(s.pp/100)))}</span>`:""}${(s.g??0)>=40?`<span>${esc(t.windG(Math.round(s.g)))}</span>`:""}${s.past?`<span>${esc(t.past)}</span>`:""}</div><div class="who">${who(t.adult,advice(s,false))}${who(t.kid,advice(s,true))}</div></div>`).join("")}</div>`).join("");
+}
+
+function renderObs(){
+ const o=st.obs,el=$("#obs"),t=T();
+ if(!o){el.hidden=true;el.innerHTML="";return}
+ el.hidden=false;
+ el.innerHTML=`<div class="oh"><svg class="ui"><use href="#u-gauge"/></svg><span>${t.obsH(esc(stName(o.station.id,o.station.name)),esc(num(Math.round(o.station.km))))}</span>${info("obs")}</div><dl><div><dt>${esc(t.obsT)}</dt><dd>${fmt(o.today)} ${esc(t.mm)}</dd></div><div><dt>${esc(t.obsY)}</dt><dd>${fmt(o.yesterday)} ${esc(t.mm)}</dd></div><div><dt>${esc(t.obsW)}</dt><dd>${fmt(o.week)} ${esc(t.mm)}</dd></div></dl>`;
+}
+
+function renderHead(){
+ const t=T(),p=place(st.loc);
+ $("#h1a").textContent=t.h1a(p.n);$("#placeName").textContent=p.n;document.title=t.title(p.n);
+ $("#daysSeg").innerHTML=[7,10,14].map(n=>`<button type="button" data-days="${n}" aria-pressed="${n===st.days}">${esc(t.dshort(n))}</button>`).join("");
+}
+
+function renderCities(){
+ const t=T(),lang=st.lang==="he"?2:1;
+ $("#cities").innerHTML=REG.map(([names,cs])=>`<div class="region"><h3>${esc(names[st.lang==="he"?1:0])}</h3><div class="chips">${cs.map(c=>`<button type="button" data-city="${c[0]}" aria-current="${st.loc.k===c[0]}">${esc(c[lang])}</button>`).join("")}</div></div>`).join("");
 }
 
 function applyLang(){
@@ -455,41 +571,59 @@ function applyLang(){
  document.querySelectorAll("[data-ph]").forEach(el=>{el.placeholder=t[el.dataset.ph];el.setAttribute("aria-label",t[el.dataset.ph])});
  document.querySelectorAll("[data-al]").forEach(el=>{el.setAttribute("aria-label",t[el.dataset.al])});
  const lb=$("#lang");lb.textContent=t.other;lb.lang=t.otherLang;
- const p=place(st.loc);$("#title").textContent=t.title(p.n);document.title=t.title(p.n);
- mountInfo();fillLoc();renderWear();
+ renderHead();mountInfo();renderCities();renderWear();renderObs();
  if(st.R){render();setMeta()}else{$("#meta").textContent=t.sub}
 }
 
 function setMeta(){
  const R=st.R;if(!R)return;
- $("#meta").textContent=T().meta(R.det.m.length,R.ens.filter(e=>e.members).length,Math.round(R.det.elev),R.at.toLocaleTimeString(T().loc,{hour:"2-digit",minute:"2-digit"}));
+ $("#meta").textContent=T().meta(R.det.m.length,R.at.toLocaleTimeString(T().loc,{hour:"2-digit",minute:"2-digit"}));
 }
 
 let seq=0;
 async function load(){
- const my=++seq,p=place(st.loc),t=T();
- $("#title").textContent=t.title(p.n);document.title=t.title(p.n);
- const S=$("#status");S.className="";S.textContent=t.loadDet;
+ const my=++seq,p=place(st.loc),t=T(),S=$("#status"),rb=$("#refresh");
+ renderHead();S.className="";S.textContent=t.loadDet;rb.classList.add("spin");
+ await calP;
+ const cs=calStation(p);
+ getObs(p).then(o=>{if(my===seq){st.obs=o;renderObs()}});
  try{
-  const [det,W]=await Promise.all([getDet(p,st.days),getWear(p).catch(()=>null)]);if(my!==seq)return;
-  st.W=W;renderWear();
+  const [det,W]=await Promise.all([getDet(p,st.days,cs),getWear(p).catch(()=>null)]);if(my!==seq)return;
+  st.W=W;if(W&&W[0].every(s=>s.past))st.wearDay=1;renderWear();
   S.textContent=T().loadEns;
-  const ens=await getEns(p,st.days,det.time);if(my!==seq)return;
-  st.R={det,ens,at:new Date(),cal:inZone(p),...compute(det,ens)};render();setMeta();
+  const ens=await getEns(p,st.days,det.time,cs);if(my!==seq)return;
+  st.R={det,ens,cs,at:new Date(),...compute(det,ens)};render();setMeta();
   S.textContent="";
  }catch(e){if(my!==seq)return;S.className="err";S.textContent=T().err(e.message||T().net)}
+ finally{if(my===seq)rb.classList.remove("spin")}
 }
 
-let opts=[];
-function fillLoc(){
- opts=PRESETS.map((_,i)=>({id:i}));if(st.loc.id==null)opts.push(st.loc);
- $("#loc").innerHTML=opts.map((o,i)=>`<option value="${i}">${esc(place(o).n)}</option>`).join("")+`<option value="other">${esc(T().otherLoc)}</option>`;
- $("#loc").value=String(st.loc.id!=null?st.loc.id:opts.length-1);
-}
-function setLoc(l){st.loc=l;save();$("#other").classList.remove("on");$("#hits").textContent="";fillLoc();load()}
-$("#loc").addEventListener("change",e=>{const v=e.target.value;if(v==="other"){$("#other").classList.add("on");$("#q").focus();return}$("#other").classList.remove("on");setLoc(opts[+v])});
-$("#days").value=String(st.days);
-$("#days").addEventListener("change",e=>{st.days=+e.target.value;save();load()});
+const sheet=$("#sheet");
+function setLoc(l){st.loc=l;save();$("#hits").textContent="";if(sheet.open)sheet.close();renderCities();st.obs=null;renderObs();load()}
+$("#placeBtn").addEventListener("click",()=>{renderCities();sheet.showModal()});
+$("#sheetClose").addEventListener("click",()=>sheet.close());
+sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.close()});
+$("#cities").addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(b)setLoc({k:b.dataset.city})});
+$("#geo").addEventListener("click",()=>{
+ const H=$("#hits");if(!navigator.geolocation){H.textContent=T().geoErr;return}
+ H.textContent=T().searching;
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=+pos.coords.latitude.toFixed(4),lon=+pos.coords.longitude.toFixed(4);
+  const near=Object.values(CITY).map(c=>({c,d:km(lat,lon,c.lat,c.lon)})).sort((a,b)=>a.d-b.d)[0];
+  setLoc(near&&near.d<=3?{k:near.c.k}:{lat,lon,geo:true});
+ },()=>{H.textContent=T().geoErr},{timeout:10000,maximumAge:600000});
+});
+$("#searchF").addEventListener("submit",async e=>{
+ e.preventDefault();const name=$("#q").value.trim();if(!name)return;const H=$("#hits");H.textContent=T().searching;
+ try{
+  const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=6&language=${st.lang}`)).json();
+  const r=j.results||[];if(!r.length){H.textContent=T().noHit;return}
+  H.innerHTML=`<div class="chips">${r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}${x.admin1?", "+esc(x.admin1):""}${x.country_code?" ("+esc(x.country_code)+")":""}</button>`).join("")}</div>`;
+  H.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const x=r[+b.dataset.i];setLoc({n:x.name,lat:x.latitude,lon:x.longitude})}));
+ }catch(err){H.textContent=T().searchErr}
+});
+$("#daysSeg").addEventListener("click",e=>{const b=e.target.closest("[data-days]");if(!b)return;st.days=+b.dataset.days;save();load()});
+$("#wearSeg").addEventListener("click",e=>{const b=e.target.closest("[data-wd]");if(!b)return;st.wearDay=+b.dataset.wd;renderWear()});
 $("#refresh").addEventListener("click",load);
 $("#more").addEventListener("toggle",e=>{try{localStorage.setItem("pluie-more",e.target.open?"1":"0")}catch(err){}});
 $("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.th=+b.dataset.th;renderEns()});
@@ -497,20 +631,6 @@ $("#lang").addEventListener("click",()=>{
  st.lang=T().otherLang;save();
  try{const u=new URL(location.href);u.searchParams.set("lang",st.lang);history.replaceState(null,"",u)}catch(e){}
  applyLang();
-});
-$("#other").addEventListener("submit",async e=>{
- e.preventDefault();const name=$("#q").value.trim();if(!name)return;const H=$("#hits");H.textContent=T().searching;
- try{
-  const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=6&language=${st.lang}`)).json();
-  const r=j.results||[];if(!r.length){H.textContent=T().noHit;return}
-  H.innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}${x.admin1?", "+esc(x.admin1):""}${x.country_code?" ("+esc(x.country_code)+")":""}</button>`).join("");
-  H.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const x=r[+b.dataset.i];setLoc({n:x.name,lat:x.latitude,lon:x.longitude})}));
- }catch(err){H.textContent=T().searchErr}
-});
-$("#useLL").addEventListener("click",()=>{
- const lat=parseFloat($("#lat").value.replace(",",".")),lon=parseFloat($("#lon").value.replace(",","."));
- if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){$("#hits").textContent=T().badLL;return}
- setLoc({n:`${lat.toFixed(3)}, ${lon.toFixed(3)}`,lat,lon});
 });
 $("#copy").addEventListener("click",async()=>{
  const R=st.R,C=$("#copied"),t=T();if(!R)return;
