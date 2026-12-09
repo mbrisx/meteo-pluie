@@ -69,8 +69,11 @@ button.pri{background:var(--rain);border-color:var(--rain);color:#fff}
 .slot.past{opacity:.45}
 .slot .h{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .slot .h span{color:var(--mute);font-size:14px;white-space:nowrap}
-.slot p{margin:4px 0 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px}
-.slot p i{font-style:normal;color:var(--mute)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.who i{font-style:normal;color:var(--mute);font-size:13px;display:block}
+.ics{display:flex;flex-wrap:wrap;gap:2px 6px;margin:4px 0}
+.ic{width:40px;height:40px;flex:none;color:var(--ink);--icf:color-mix(in srgb,var(--rain) 18%,transparent)}
+.who small{display:block;font-size:13px;line-height:1.35}
 details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;color:var(--rain);list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-weight:700}
@@ -91,6 +94,22 @@ footer a{color:var(--rain)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-tshirt" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M17 8 9 12 4 20l6 4 3-3v21h22V21l3 3 6-4-5-8-8-4c-1 3-4 5-7 5s-6-2-7-5z"/></symbol>
+ <symbol id="i-shorts" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M12 10h24l4 28H28l-4-16-4 16H8z"/><path d="M12 15h24"/></symbol>
+ <symbol id="i-longsleeve" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 8-7 3-4 7-2 20 6 1 2-15h1v18h22V24h1l2 15 6-1-2-20-4-7-7-3c-1 3-4 5-7 5s-6-2-7-5z"/></symbol>
+ <symbol id="i-sweater" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 8-7 3-4 7-2 20 6 1 2-15h1v18h22V24h1l2 15 6-1-2-20-4-7-7-3c-1 3-4 5-7 5s-6-2-7-5z"/><path d="M13 37h22M4.6 34l5.8 1M43.4 34l-5.8 1M18 9.5c2 3.5 10 3.5 12 0"/></symbol>
+ <symbol id="i-jacket" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 8-7 3-4 7-2 20 6 1 2-15h1v18h22V24h1l2 15 6-1-2-20-4-7-7-3-7 5z"/><path d="M24 13v29M17 8l3 8 4-3 4 3 3-8M16 32h5M27 32h5"/></symbol>
+ <symbol id="i-coat" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="m17 6-7 3-4 8-2 21 6 1 2-15h1l-1 22h24l-1-22h1l2 15 6-1-2-21-4-8-7-3-7 8z"/><path d="m17 6 4 12 3-4 3 4 4-12M24 14v32"/><circle cx="27.5" cy="25" r="1.3" fill="currentColor" stroke="none"/><circle cx="27.5" cy="33" r="1.3" fill="currentColor" stroke="none"/><circle cx="27.5" cy="41" r="1.3" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-beanie" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M12 31c0-11 5-17 12-17s12 6 12 17z"/><path style="fill:var(--icf)" d="M10 31h28v7H10z"/><circle cx="24" cy="10" r="3.2" style="fill:var(--icf)"/><path d="M17 31v7M24 31v7M31 31v7"/></symbol>
+ <symbol id="i-gloves" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M17 41V21c0-6 3-10 7.5-10S32 15 32 21v20z"/><path style="fill:var(--icf)" d="M17 25c-5-2-8 2-6 6l6 5"/><path d="M17 36h15"/></symbol>
+ <symbol id="i-umbrella" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M6 24C6 14 14 8 24 8s18 6 18 16c-3-3-7-3-9 0-3-3-6-3-9 0-3-3-6-3-9 0-2-3-6-3-9 0z"/><path d="M24 24v14c0 4-6 4-6 0M24 8V5"/></symbol>
+ <symbol id="i-boots" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M14 8h12v22c5 0 13 2 14 7v5H14z"/><path d="M14 37h26M14 13h12"/></symbol>
+ <symbol id="i-wind" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M5 18h25c4 0 6-4 4-7s-6-2-7 1M5 26h33c4 0 6 4 4 7s-6 2-7-1M5 34h17"/></symbol>
+ <symbol id="i-cap" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M9 31c0-10 6-16 14-16s14 6 14 16z"/><path style="fill:var(--icf)" d="M9 31h28l7 2c0 3-3 4-7 3H9z"/><path d="M23 15v-2"/></symbol>
+ <symbol id="i-glasses" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M5 20h15v4c0 6-3 8-7.5 8S5 30 5 24zM28 20h15v4c0 6-3 8-7.5 8S28 30 28 24z"/><path d="M20 22c2.5-2 5.5-2 8 0M5 20l-2-3M43 20l2-3"/></symbol>
+ <symbol id="i-sunscreen" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path style="fill:var(--icf)" d="M15 17h18v24a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3z"/><path d="M19 8h10v9H19z"/><circle cx="24" cy="30" r="4"/><path d="M24 22v1.5M24 36.5V38M16.5 30H18M30 30h1.5"/></symbol>
+</svg>
 <header class="band">
  <div><h1 id="title">Pluie à Kfar Eldad</h1><p class="sub" id="meta">Comparaison des modèles météo, données Open-Meteo</p></div>
  <div class="ctrl">
@@ -184,7 +203,7 @@ const L={
   tip:(x,y,n)=>`${x} à ${y} mm selon ${n} modèles`,gust:g=>`rafales ${g}`,
   lg1:"Chiffre : pluie prévue en mm (bleu plus foncé : 5 mm ou plus probable)",lg2:"Trait : écart entre les modèles",lg3:"% : chance de pluie",
   wearH:"Comment s'habiller",today:"Aujourd'hui",tomorrow:"Demain",slots:["Matin","Midi","Soir"],hours:["7 h à 9 h","12 h à 14 h","18 h à 20 h"],
-  adult:"Adulte",kid:"Enfant",feels:(t,f)=>`${t}°, ressenti ${f}°`,rainP:p=>`pluie ${p}`,windG:g=>`rafales ${g} km/h`,past:"passé",plus:" + ",
+  adult:"Adulte",kid:"Enfant",feelsW:"ressenti",rainP:p=>`pluie ${p}`,windG:g=>`rafales ${g} km/h`,past:"passé",plus:" + ",
   lv:["T-shirt et short","T-shirt","Manches longues ou t-shirt et gilet","Pull ou sweat","Veste chaude","Manteau","Gros manteau, bonnet et gants"],
   addRain:"imperméable ou parapluie",addRainKid:"imperméable et bottes",addWind:"coupe-vent",addSun:"casquette et lunettes de soleil",addSunKid:"chapeau et crème solaire",
   moreS:"Détails pour les curieux : chaque modèle, probabilités, poids",
@@ -229,7 +248,7 @@ const L={
   tip:(x,y,n)=>`${x} עד ${y} מ״מ לפי ${n} מודלים`,gust:g=>`משבים ${g}`,
   lg1:"מספר: כמות הגשם הצפויה במ״מ (כחול כהה יותר: סביר ל־5 מ״מ ומעלה)",lg2:"קו: הפער בין המודלים",lg3:"%: סיכוי לגשם",
   wearH:"איך להתלבש",today:"היום",tomorrow:"מחר",slots:["בוקר","צהריים","ערב"],hours:["7:00 עד 9:00","12:00 עד 14:00","18:00 עד 20:00"],
-  adult:"מבוגר",kid:"ילד",feels:(t,f)=>`${t}°, מורגש ${f}°`,rainP:p=>`גשם ${p}`,windG:g=>`משבים ${g} קמ״ש`,past:"עבר",plus:" + ",
+  adult:"מבוגר",kid:"ילד",feelsW:"מורגש",rainP:p=>`גשם ${p}`,windG:g=>`משבים ${g} קמ״ש`,past:"עבר",plus:" + ",
   lv:["טישרט ומכנסיים קצרים","טישרט","שרוול ארוך או טישרט וקרדיגן","סוודר או סווטשירט","ז׳קט חם","מעיל","מעיל חם, כובע צמר וכפפות"],
   addRain:"מעיל גשם או מטרייה",addRainKid:"מעיל גשם ומגפיים",addWind:"מעיל רוח",addSun:"כובע ומשקפי שמש",addSunKid:"כובע וקרם הגנה",
   moreS:"פרטים למתעניינים: כל מודל, הסתברויות ומשקלים",
@@ -327,15 +346,17 @@ async function getWear(loc){
  }));
 }
 
+const LV_IC=[["tshirt","shorts"],["tshirt"],["longsleeve"],["sweater"],["jacket"],["coat"],["coat","beanie","gloves"]];
 function advice(s,kid){
- const t=T(),f=s.f;if(f==null)return "–";
+ const t=T(),f=s.f;if(f==null)return {ic:[],txt:"–"};
  let l=f>=27?0:f>=22?1:f>=18?2:f>=14?3:f>=10?4:f>=5?5:6;if(kid)l=Math.min(6,l+1);
- const add=[];
- if((s.pp??0)>=50||s.pr>=.5)add.push(kid?t.addRainKid:t.addRain);
- if((s.g??0)>=45&&l<=4)add.push(t.addWind);
- if(s.si===1&&(s.uv??0)>=6&&(s.cl??100)<50&&(s.pp??0)<40)add.push(kid?t.addSunKid:t.addSun);
- return [t.lv[l],...add].join(t.plus);
+ const ic=[...LV_IC[l]],txt=[t.lv[l]];
+ if((s.pp??0)>=50||s.pr>=.5){ic.push(...(kid?["umbrella","boots"]:["umbrella"]));txt.push(kid?t.addRainKid:t.addRain)}
+ if((s.g??0)>=45&&l<=4){ic.push("wind");txt.push(t.addWind)}
+ if(s.si===1&&(s.uv??0)>=6&&(s.cl??100)<50&&(s.pp??0)<40){ic.push(...(kid?["cap","sunscreen"]:["cap","glasses"]));txt.push(kid?t.addSunKid:t.addSun)}
+ return {ic,txt:txt.join(t.plus)};
 }
+const who=(label,a)=>`<div><i>${esc(label)}</i><div class="ics">${a.ic.map(k=>`<svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg>`).join("")}</div><small>${esc(a.txt)}</small></div>`;
 
 function compute(det,ens){
  const days=det.time.map((t,i)=>{
@@ -389,7 +410,7 @@ function render(){
  G.innerHTML=days.map(d=>{
   const h=(d.med||0)/top*100,lo=(d.min||0)/top*100,hi=(d.max||0)/top*100,p5=d.pr[5];
   const col=`color-mix(in srgb,var(--rain) ${Math.round(30+70*(p5==null?.5:p5))}%,var(--panel))`;
-  return `<div class="g"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(t.tip(fmt(d.min),fmt(d.max),d.n))}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>1&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(dayLbl(d.t))}</span><span class="p">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`${Math.round(d.tn)}° / ${Math.round(d.tx)}°`}</span>${d.gu>=50?`<span class="w">${esc(t.gust(Math.round(d.gu)))}</span>`:""}</div>`;
+  return `<div class="g"><span class="mm">${fmt(d.med)}</span><div class="tube" title="${esc(t.tip(fmt(d.min),fmt(d.max),d.n))}"><div class="fill" style="height:${h.toFixed(1)}%;background:${col}"></div>${d.n>1&&hi>lo?`<div class="rng" style="bottom:${lo.toFixed(1)}%;height:${Math.max(1.5,hi-lo).toFixed(1)}%"></div>`:""}</div><span class="d">${esc(dayLbl(d.t))}</span><span class="p">${pct(d.pr[1])}</span><span class="p">${d.tn==null?"":`<bdi dir="ltr">${Math.round(d.tn)}° / ${Math.round(d.tx)}°</bdi>`}</span>${d.gu>=50?`<span class="w">${esc(t.gust(Math.round(d.gu)))}</span>`:""}</div>`;
  }).join("");
  $("#legend").innerHTML=`<span><i></i>${esc(t.lg1)}${info("combined")}</span><span><i style="width:3px;background:var(--deep);opacity:.5"></i>${esc(t.lg2)}${info("range")}</span><span>${esc(t.lg3)}${info("chance")}</span>`;
  const head=`<thead><tr><th>${esc(t.thModel)}</th><th>${esc(t.thW)}</th>${days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>${esc(t.thTot)}</th></tr></thead>`;
@@ -411,7 +432,7 @@ function renderEns(){
 function renderWear(){
  const W=st.W,t=T(),el=$("#wear");
  if(!W){el.innerHTML="";return}
- el.innerHTML=W.map((slots,di)=>`<div class="day"><h3>${esc(di?t.tomorrow:t.today)} <span>${esc(dayLbl(slots[0].d))}</span></h3>${slots.map(s=>`<div class="slot${s.past?" past":""}"><div class="h"><b>${esc(t.slots[s.si])}</b><span>${esc(t.hours[s.si])}</span>${s.t!=null?`<span>${esc(t.feels(Math.round(s.t),Math.round(s.f)))}</span>`:""}${(s.pp??0)>=20?`<span>${esc(t.rainP(pct(s.pp/100)))}</span>`:""}${(s.g??0)>=40?`<span>${esc(t.windG(Math.round(s.g)))}</span>`:""}${s.past?`<span>${esc(t.past)}</span>`:""}</div><p><i>${esc(t.adult)}</i> ${esc(advice(s,false))}</p><p><i>${esc(t.kid)}</i> ${esc(advice(s,true))}</p></div>`).join("")}</div>`).join("");
+ el.innerHTML=W.map((slots,di)=>`<div class="day"><h3>${esc(di?t.tomorrow:t.today)} <span>${esc(dayLbl(slots[0].d))}</span></h3>${slots.map(s=>`<div class="slot${s.past?" past":""}"><div class="h"><b>${esc(t.slots[s.si])}</b><span>${esc(t.hours[s.si])}</span>${s.t!=null?`<span><bdi dir="ltr">${Math.round(s.t)}°</bdi>, ${esc(t.feelsW)} <bdi dir="ltr">${Math.round(s.f)}°</bdi></span>`:""}${(s.pp??0)>=20?`<span>${esc(t.rainP(pct(s.pp/100)))}</span>`:""}${(s.g??0)>=40?`<span>${esc(t.windG(Math.round(s.g)))}</span>`:""}${s.past?`<span>${esc(t.past)}</span>`:""}</div><div class="who">${who(t.adult,advice(s,false))}${who(t.kid,advice(s,true))}</div></div>`).join("")}</div>`).join("");
 }
 
 function applyLang(){
@@ -481,7 +502,7 @@ $("#useLL").addEventListener("click",()=>{
 $("#copy").addEventListener("click",async()=>{
  const R=st.R,C=$("#copied"),t=T();if(!R)return;
  const lines=[t.copyHead(place(st.loc).n,new Date().toLocaleString(t.loc,{dateStyle:"short",timeStyle:"short"})),$("#verdict").textContent,...R.days.map(d=>t.copyLine(dayLbl(d.t),fmt(d.med),fmt(d.min),fmt(d.max),pct(d.pr[1])))];
- if(st.W&&st.W[1])lines.push(t.copyWear(advice(st.W[1][0],false),advice(st.W[1][0],true)));
+ if(st.W&&st.W[1])lines.push(t.copyWear(advice(st.W[1][0],false).txt,advice(st.W[1][0],true).txt));
  const txt=lines.join("\n");
  try{await navigator.clipboard.writeText(txt);C.textContent=t.copied}
  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");C.textContent=t.copied}catch(e2){C.textContent=t.copyErr}ta.remove()}
