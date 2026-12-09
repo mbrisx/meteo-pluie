@@ -131,6 +131,7 @@ footer a{color:var(--rain)}
 <section class="band" style="padding-top:14px">
  <div id="status" role="status">Chargement des modèles…</div>
  <p class="verdict" id="verdict"></p>
+ <p class="note" id="calib" style="margin:-10px 0 16px"></p>
  <div class="kpis" id="kpis"></div>
  <div class="scroll"><div class="gauges" id="gauges"></div></div>
  <p class="legend" id="legend"></p>
@@ -158,25 +159,30 @@ footer a{color:var(--rain)}
  <div class="ctrl"><button id="copy" type="button" data-t="copy">Copier le résumé</button><span id="copied" role="status"></span></div>
  <p data-t="f1">Comment ça marche : 8 modèles météo calculent la pluie à venir, et on les combine en donnant plus de poids aux plus fiables.</p>
  <p><span data-t="f2">Les modèles en accès libre découpent la région en carrés de 7 à 55 km.</span><span data-info="res"></span></p>
+ <p data-t="f4">Poids et correction calculés à partir des mesures du Service météorologique israélien (IMS).</p>
  <p><span data-t="f3a">Données</span> <a href="https://open-meteo.com/">Open-Meteo</a><span data-t="f3b"> (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA.</span></p>
 </footer>
 
 <script>
 {
 const MODELS=[
- {k:"ecmwf_ifs",w:3,fr:"ECMWF IFS",he:"ECMWF IFS",dfr:"Centre européen (ECMWF), maille de 9 km. Le modèle de référence, en tête des comparaisons internationales.",dhe:"המרכז האירופי (ECMWF), רשת של 9 ק״מ. מודל הייחוס, בראש ההשוואות הבינלאומיות."},
- {k:"ecmwf_aifs025_single",w:3,fr:"ECMWF AIFS (IA)",he:"ECMWF AIFS (AI)",dfr:"Version IA du centre européen (25 km). Parmi les meilleurs scores récents sur la pluie.",dhe:"גרסת הבינה המלאכותית של המרכז האירופי (25 ק״מ). מהציונים הטובים ביותר לאחרונה בגשם."},
- {k:"icon_seamless",w:2.5,fr:"ICON (Allemagne)",he:"ICON (גרמניה)",dfr:"Service météo allemand (DWD) : 7 km sur les premiers jours, puis la version mondiale.",dhe:"השירות המטאורולוגי הגרמני (DWD): 7 ק״מ בימים הראשונים, ואחר כך הגרסה העולמית."},
- {k:"ukmo_seamless",w:2,fr:"UKMO (Royaume-Uni)",he:"UKMO (בריטניה)",dfr:"Met Office britannique, 10 km. Proche des meilleurs.",dhe:"השירות המטאורולוגי הבריטי, 10 ק״מ. קרוב לטובים ביותר."},
- {k:"gfs_seamless",w:1.5,fr:"GFS (USA)",he:"GFS (ארה״ב)",dfr:"Modèle américain (NOAA), 13 km. Très utilisé, un cran derrière ECMWF.",dhe:"המודל האמריקאי (NOAA), 13 ק״מ. נפוץ מאוד, מעט מאחורי ECMWF."},
- {k:"meteofrance_seamless",w:1.5,fr:"Météo-France",he:"Météo-France (צרפת)",dfr:"ARPEGE Europe, 11 km. Prévision limitée à 4 jours ici.",dhe:"ARPEGE אירופה, 11 ק״מ. התחזית מוגבלת כאן ל־4 ימים."},
- {k:"gem_seamless",w:1,fr:"GEM (Canada)",he:"GEM (קנדה)",dfr:"Service météo canadien, 15 km. Moins souvent en tête des comparaisons : poids réduit.",dhe:"השירות המטאורולוגי הקנדי, 15 ק״מ. פחות מוביל בהשוואות: משקל מופחת."},
- {k:"jma_seamless",w:1,fr:"JMA (Japon)",he:"JMA (יפן)",dfr:"Agence météo japonaise. Maille de 55 km ici, trop grossière pour le relief local : poids réduit.",dhe:"סוכנות המטאורולוגיה היפנית. רשת של 55 ק״מ כאן, גסה מדי לתבליט המקומי: משקל מופחת."}];
+ {k:"ecmwf_aifs025_single",w:3,c:1.39,fr:"ECMWF AIFS (IA)",he:"ECMWF AIFS (AI)",dfr:"Version IA du centre européen (25 km). La meilleure sur la pluie mesurée chez nous.",dhe:"גרסת הבינה המלאכותית של המרכז האירופי (25 ק״מ). הטובה ביותר בגשם שנמדד אצלנו."},
+ {k:"ecmwf_ifs025",w:2,c:1.49,fr:"ECMWF IFS",he:"ECMWF IFS",dfr:"Centre européen (ECMWF), grille de 25 km. Parmi les trois meilleurs chez nous.",dhe:"המרכז האירופי (ECMWF), רשת של 25 ק״מ. מבין שלושת הטובים ביותר אצלנו."},
+ {k:"gem_seamless",w:2,c:1.57,fr:"GEM (Canada)",he:"GEM (קנדה)",dfr:"Service météo canadien, 15 km. Contre toute attente, parmi les trois meilleurs chez nous.",dhe:"השירות המטאורולוגי הקנדי, 15 ק״מ. בניגוד לציפיות, מבין שלושת הטובים ביותר אצלנו."},
+ {k:"ukmo_seamless",w:1.5,c:2.19,fr:"UKMO (Royaume-Uni)",he:"UKMO (בריטניה)",dfr:"Met Office britannique, 10 km. Résultats moyens chez nous.",dhe:"השירות המטאורולוגי הבריטי, 10 ק״מ. תוצאות בינוניות אצלנו."},
+ {k:"meteofrance_seamless",w:1.5,c:1.99,fr:"Météo-France",he:"Météo-France (צרפת)",dfr:"ARPEGE Europe, 11 km, jusqu'à 4 jours. Résultats moyens chez nous.",dhe:"ARPEGE אירופה, 11 ק״מ, עד 4 ימים. תוצאות בינוניות אצלנו."},
+ {k:"jma_seamless",w:1.5,c:1.71,fr:"JMA (Japon)",he:"JMA (יפן)",dfr:"Agence météo japonaise, maille de 55 km ici. Résultats moyens chez nous.",dhe:"סוכנות המטאורולוגיה היפנית, רשת של 55 ק״מ כאן. תוצאות בינוניות אצלנו."},
+ {k:"gfs_seamless",w:0.5,c:2.75,fr:"GFS (USA)",he:"GFS (ארה״ב)",dfr:"Modèle américain (NOAA), 13 km. Chez nous, il a souvent raté les jours de forte pluie : poids faible.",dhe:"המודל האמריקאי (NOAA), 13 ק״מ. אצלנו הוא פספס לא פעם ימי גשם חזק: משקל נמוך."},
+ {k:"icon_seamless",w:0.5,c:3,fr:"ICON (Allemagne)",he:"ICON (גרמניה)",dfr:"Service météo allemand (DWD), 7 km les premiers jours. Chez nous, il a fortement sous-estimé la pluie : poids faible.",dhe:"השירות המטאורולוגי הגרמני (DWD), 7 ק״מ בימים הראשונים. אצלנו הוא הציג הרבה פחות גשם ממה שירד: משקל נמוך."}];
 const ENS=[
- {k:"ecmwf_ifs025",n:"ECMWF ENS",w:3,dfr:"Le modèle européen relancé 51 fois.",dhe:"המודל האירופי מורץ 51 פעמים."},
- {k:"icon_seamless",n:"ICON EPS",w:2.5,dfr:"Le modèle allemand relancé 40 fois, jusqu'à 7 jours.",dhe:"המודל הגרמני מורץ 40 פעמים, עד 7 ימים."},
- {k:"gfs025",n:"GFS ENS",w:1.5,dfr:"Le modèle américain relancé 31 fois.",dhe:"המודל האמריקאי מורץ 31 פעמים."},
- {k:"gem_global",n:"GEM ENS",w:1,dfr:"Le modèle canadien relancé 21 fois.",dhe:"המודל הקנדי מורץ 21 פעמים."}];
+ {k:"ecmwf_aifs025",n:"AIFS ENS",w:3,c:1.39,dfr:"La version IA européenne relancée 51 fois.",dhe:"גרסת הבינה המלאכותית האירופית מורצת 51 פעמים."},
+ {k:"ecmwf_ifs025",n:"ECMWF ENS",w:2,c:1.49,dfr:"Le modèle européen relancé 51 fois.",dhe:"המודל האירופי מורץ 51 פעמים."},
+ {k:"gem_global",n:"GEM ENS",w:2,c:1.57,dfr:"Le modèle canadien relancé 21 fois.",dhe:"המודל הקנדי מורץ 21 פעמים."},
+ {k:"gfs025",n:"GFS ENS",w:0.5,c:2.75,dfr:"Le modèle américain relancé 31 fois.",dhe:"המודל האמריקאי מורץ 31 פעמים."},
+ {k:"icon_seamless",n:"ICON EPS",w:0.5,c:3,dfr:"Le modèle allemand relancé 40 fois, jusqu'à 7 jours.",dhe:"המודל הגרמני מורץ 40 פעמים, עד 7 ימים."}];
+const CALST=[[31.7806,35.2217],[31.6644,35.1233],[31.774,35.2961]];
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+const inZone=l=>l.lon<35.33&&CALST.some(([a,b])=>km(l.lat,l.lon,a,b)<=20);
 const PRESETS=[{fr:"Kfar Eldad",he:"כפר אלדד",lat:31.6539,lon:35.2508},{fr:"Jérusalem",he:"ירושלים",lat:31.7784,lon:35.2354},{fr:"Alon Shvut",he:"אלון שבות",lat:31.6553,lon:35.1258},{fr:"Tel Aviv",he:"תל אביב",lat:32.0853,lon:34.7818}];
 const TH=[1,5,10,20],SLOTS=[[7,8,9],[12,13,14],[18,19,20]];
 const HEDAYS=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
@@ -217,14 +223,17 @@ const L={
   copyWear:(a,k)=>`Demain matin : ${a} (enfant : ${k})`,
   f1:"Comment ça marche : 8 modèles météo du monde entier calculent la pluie à venir. On les combine en donnant plus de poids aux plus fiables. Les « ensembles » relancent un même modèle des dizaines de fois pour estimer la chance de pluie.",
   f2:"Les modèles en accès libre découpent la région en carrés de 7 à 55 km, ce qui lisse le passage des collines au désert de Judée : à l'est de la ligne de partage des eaux, il tombe souvent un peu moins que prévu.",
-  f3a:"Données",f3b:" (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA.",
+  calibNote:"Corrigé pour le secteur d'après la pluie mesurée par l'IMS",corrLine:c=>`Correction locale : ×${c}`,
+  f4:"Poids et correction calculés à partir des mesures du Service météorologique israélien (IMS). L'IMS n'est pas responsable de ce site ni de ces prévisions.",
+  f3a:"Données",f3b:" (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, IMS.",
   pct:p=>`${p} %`,day:d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}),
   info:{
-   combined:["Prévision combinée","On prend la pluie prévue par chaque modèle, en donnant plus de poids aux plus fiables (ECMWF ×3, ICON ×2,5, Met Office ×2, GFS et Météo-France ×1,5, GEM et JMA ×1), puis on garde la valeur du milieu. Un modèle isolé, très sec ou très arrosé, ne fait donc pas basculer le résultat."],
+   combined:["Prévision combinée","On prend la pluie prévue par chaque modèle, en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée chez nous (AIFS ×3, ECMWF et GEM ×2, Met Office, Météo-France et JMA ×1,5, GFS et ICON ×0,5), puis on garde la valeur du milieu. Un modèle isolé, très sec ou très arrosé, ne fait donc pas basculer le résultat."],
    agree:["Accord des modèles","On regarde quelle part des modèles, selon leur poids, reste proche de la prévision combinée sur l'épisode. D'accord : la plupart donnent à peu près la même quantité. En désaccord : la pluie est probable, mais sa quantité varie beaucoup d'un modèle à l'autre."],
    chance:["Chance de pluie","Chaque grand centre relance son modèle des dizaines de fois avec un point de départ légèrement différent : c'est un « ensemble ». Si 40 variantes sur 51 donnent de la pluie, la chance est d'environ 80 %. Le pourcentage affiché est la moyenne pondérée de 4 ensembles."],
    range:["Écart entre les modèles","Le trait vertical va du modèle le plus sec au plus arrosé. Plus il est long, plus la quantité de pluie est incertaine."],
-   weights:["Pourquoi ces poids","Ils suivent les comparaisons internationales publiées : ECMWF, sa version IA (AIFS) et ICON arrivent en tête, le Met Office suit, GFS est un peu derrière. GEM et JMA comptent moins, JMA étant aussi le plus grossier ici (55 km). Ces poids ne sont pas encore calés sur la pluie mesurée en Israël."],
+   weights:["D'où viennent ces poids","On a comparé les prévisions passées de chaque modèle (1, 3 et 5 jours à l'avance) à la pluie mesurée par le Service météorologique israélien à Jérusalem, Rosh Tzurim et Maalé Adoumim, d'octobre 2024 à décembre 2026. Le modèle IA d'ECMWF (AIFS) a été le meilleur, suivi d'ECMWF et du canadien GEM. L'allemand ICON et l'américain GFS ont été les moins bons ici : ils comptent peu."],
+   calib:["Correction locale","Dans les collines autour de Jérusalem, tous les modèles ont sous-estimé la pluie ces deux derniers hivers : il est tombé en moyenne 1,8 fois la pluie prévue. Chaque modèle est donc multiplié par son facteur mesuré, de ×1,4 pour AIFS à ×3 pour ICON. Testée sur le début de cet hiver, cette correction a nettement réduit l'écart avec la pluie mesurée. Elle ne s'applique que dans ce secteur."],
    res:["Résolution","Taille des carrés de la grille de calcul. Les modèles en accès libre vont de 7 à 55 km chez nous. Le Service météorologique israélien fait tourner ses propres modèles à 2,5 km (COSMO et ICON), mais son API publique ne donne que les mesures des stations, pas ces prévisions."],
    clothes:["Comment c'est calculé","À partir de la température ressentie (qui tient compte du vent et de l'humidité), de la pluie, des rafales et du soleil, heure par heure. Pour les jeunes enfants, une couche de plus que pour un adulte. C'est un repère : chacun ajuste selon sa frilosité."]}},
  he:{loc:"he-IL",dir:"rtl",other:"Français",otherLang:"fr",
@@ -262,14 +271,17 @@ const L={
   copyWear:(a,k)=>`מחר בבוקר: ${a} (ילד: ${k})`,
   f1:"איך זה עובד: 8 מודלים של מזג אוויר מרחבי העולם מחשבים את הגשם הצפוי. משלבים אותם ונותנים משקל גבוה יותר לאמינים יותר. ה״אנסמבלים״ מריצים את אותו מודל עשרות פעמים כדי להעריך את הסיכוי לגשם.",
   f2:"המודלים הפתוחים מחלקים את האזור למשבצות של 7 עד 55 ק״מ, וכך מחליקים את המעבר מההרים למדבר יהודה: מזרחית לקו פרשת המים יורד לרוב מעט פחות מהתחזית.",
-  f3a:"נתונים:",f3b:" (CC BY 4.0): ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA.",
+  calibNote:"מתוקן לאזור לפי הגשם שמדד השירות המטאורולוגי",corrLine:c=>`תיקון מקומי: פי ${c}`,
+  f4:"המשקלים והתיקון חושבו מנתוני השירות המטאורולוגי. השירות המטאורולוגי אינו אחראי לאתר זה ולתחזיות שבו.",
+  f3a:"נתונים:",f3b:" (CC BY 4.0): ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, IMS.",
   pct:p=>`${p}%`,day:d=>`${HEDAYS[d.getDay()]} ${d.getDate()}`,
   info:{
-   combined:["תחזית משולבת","לוקחים את כמות הגשם שכל מודל צופה, נותנים משקל גבוה יותר לאמינים יותר (המשקל של כל מודל מופיע בפרטים למתעניינים), ובוחרים את הערך האמצעי. כך מודל בודד, יבש מאוד או גשום מאוד, לא מטה את התוצאה."],
+   combined:["תחזית משולבת","לוקחים את כמות הגשם שכל מודל צופה, נותנים משקל גבוה יותר למודלים שחזו הכי טוב את הגשם שנמדד אצלנו (המשקל של כל מודל מופיע בפרטים למתעניינים), ובוחרים את הערך האמצעי. כך מודל בודד, יבש מאוד או גשום מאוד, לא מטה את התוצאה."],
    agree:["הסכמה בין המודלים","בודקים איזה חלק מהמודלים, לפי המשקל שלהם, קרוב לתחזית המשולבת באירוע. מסכימים: רובם נותנים בערך אותה כמות. חלוקים: הגשם סביר, אבל הכמות משתנה מאוד בין המודלים."],
    chance:["סיכוי לגשם","כל מרכז גדול מריץ את המודל שלו עשרות פעמים עם נקודת פתיחה שונה מעט: זה ״אנסמבל״. אם 40 מתוך 51 גרסאות נותנות גשם, הסיכוי הוא כ־80%. האחוז המוצג הוא ממוצע משוקלל של 4 אנסמבלים."],
    range:["פער בין המודלים","הקו האנכי נמתח מהמודל היבש ביותר ועד הגשום ביותר. ככל שהוא ארוך יותר, כמות הגשם פחות ודאית."],
-   weights:["למה המשקלים האלה","הם מבוססים על השוואות בינלאומיות שפורסמו: ECMWF, גרסת הבינה המלאכותית שלו (AIFS) ו־ICON בראש, אחריהם המטאורולוגיה הבריטית, ו־GFS מעט מאחור. ל־GEM ול־JMA משקל נמוך יותר, ו־JMA גם הגס ביותר כאן (55 ק״מ). המשקלים עוד לא כוילו מול הגשם שנמדד בישראל."],
+   weights:["מאיפה המשקלים","השווינו את התחזיות הקודמות של כל מודל (יום, 3 ו־5 ימים מראש) לגשם שמדד השירות המטאורולוגי בירושלים, בראש צורים ובמעלה אדומים, מאוקטובר 2024 עד דצמבר 2026. מודל הבינה המלאכותית של ECMWF ‏(AIFS) היה הטוב ביותר, אחריו ECMWF והמודל הקנדי GEM. ‏ICON הגרמני ו־GFS האמריקאי היו החלשים ביותר כאן, ולכן משקלם נמוך."],
+   calib:["תיקון מקומי","באזור ההרים סביב ירושלים כל המודלים צפו פחות גשם ממה שירד בשני החורפים האחרונים: בממוצע ירד פי 1.8 מהתחזית. לכן כל מודל מוכפל במקדם שנמדד עבורו, מ־1.4 ל־AIFS ועד 3 ל־ICON. בבדיקה על תחילת החורף הנוכחי התיקון צמצם מאוד את הפער מול הגשם שנמדד. הוא חל רק באזור הזה."],
    res:["רזולוציה","גודל המשבצות ברשת החישוב. המודלים הפתוחים נעים אצלנו בין 7 ל־55 ק״מ. השירות המטאורולוגי מריץ מודלים משלו ב־2.5 ק״מ (COSMO ו־ICON), אבל ה־API הציבורי שלו נותן רק מדידות מתחנות, לא את התחזיות האלה."],
    clothes:["איך זה מחושב","לפי הטמפרטורה המורגשת (שמביאה בחשבון רוח ולחות), הגשם, המשבים והשמש, שעה אחר שעה. לילדים קטנים: שכבה אחת יותר ממבוגר. זו נקודת התייחסות, כל אחד מתאים לעצמו."]}}
 };
@@ -309,7 +321,7 @@ async function getDet(loc,days){
  const j=await (await fetch(u)).json();
  if(j.error||!j.daily)throw new Error(j.reason||T().empty);
  const d=j.daily,g=(k,m)=>d[k+"_"+m]||d.time.map(()=>null);
- return {time:d.time,elev:j.elevation,m:MODELS.map(M=>({...M,p:g("precipitation_sum",M.k).map(v=>v==null?null:Math.max(0,v)),tx:g("temperature_2m_max",M.k),tn:g("temperature_2m_min",M.k),gu:g("wind_gusts_10m_max",M.k)})).filter(m=>m.p.some(v=>v!=null))};
+ return {time:d.time,elev:j.elevation,m:MODELS.map(M=>({...M,p:g("precipitation_sum",M.k).map(v=>v==null?null:Math.max(0,v)*(inZone(loc)?M.c:1)),tx:g("temperature_2m_max",M.k),tn:g("temperature_2m_min",M.k),gu:g("wind_gusts_10m_max",M.k)})).filter(m=>m.p.some(v=>v!=null))};
 }
 
 async function getEns(loc,days,TM){
@@ -323,7 +335,7 @@ async function getEns(loc,days,TM){
    const ref=h[keys[0]];let last=-1;ref.forEach((v,i)=>{if(v!=null)last=i});
    const idx=TM.map(d=>{const a=[];h.time.forEach((t,i)=>{if(t.startsWith(d))a.push(i)});return a});
    const ok=idx.map(a=>a.length>0&&a[a.length-1]-5<=last);
-   const mat=keys.map(key=>idx.map((a,di)=>{if(!ok[di])return null;let s=0;for(const i of a)s+=h[key][i]||0;return s}));
+   const cf=inZone(loc)?E.c:1,mat=keys.map(key=>idx.map((a,di)=>{if(!ok[di])return null;let s=0;for(const i of a)s+=h[key][i]||0;return s*cf}));
    e.members=keys.length;e.cov=ok.filter(Boolean).length;
    e.byDay=TM.map((_,di)=>ok[di]?mat.map(r=>r[di]).sort((x,y)=>x-y):null);
    e.tot=mat.map(r=>r.reduce((a,v)=>a+(v||0),0)).sort((x,y)=>x-y);
@@ -398,6 +410,7 @@ function verdictText(R){
 function render(){
  const R=st.R,{days,ep,agree,tot}=R,n=days.length,t=T();
  $("#verdict").textContent=verdictText(R);
+ $("#calib").innerHTML=R.cal?esc(t.calibNote)+info("calib"):"";
  const k=[];
  if(tot.n)k.push([`${fmt(tot.med)} ${t.mm}`,t.kTot(n,fmt(tot.min),fmt(tot.max)),"combined"]);
  if(ep)k.push([ep.a===ep.b?dayLbl(days[ep.a].t):dayLbl(days[ep.a].t)+t.arrow+dayLbl(days[ep.b].t),t.kEp,null]);
@@ -416,7 +429,7 @@ function render(){
  const head=`<thead><tr><th>${esc(t.thModel)}</th><th>${esc(t.thW)}</th>${days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>${esc(t.thTot)}</th></tr></thead>`;
  $("#det").innerHTML=head+"<tbody>"+R.det.m.map(m=>{
   const cov=m.p.filter(v=>v!=null).length,tt=m.p.reduce((a,v)=>a+(v||0),0),nm=st.lang==="he"?m.he:m.fr;
-  return `<tr><td>${nameBtn(nm,(st.lang==="he"?m.dhe:m.dfr)+" "+t.weightLine(num(m.w)))}</td><td>${esc(t.wt(num(m.w)))}</td>${m.p.map(v=>`<td style="${v==null?"":tint(Math.min(1,v/20)*.9)}">${fmt(v)}</td>`).join("")}<td><b>${fmt(tt)}</b>${cov<n?`<small>${esc(t.days(cov))}</small>`:""}</td></tr>`;
+  return `<tr><td>${nameBtn(nm,(st.lang==="he"?m.dhe:m.dfr)+" "+t.weightLine(num(m.w))+(R.cal?" "+t.corrLine(num(m.c)):""))}</td><td>${esc(t.wt(num(m.w)))}</td>${m.p.map(v=>`<td style="${v==null?"":tint(Math.min(1,v/20)*.9)}">${fmt(v)}</td>`).join("")}<td><b>${fmt(tt)}</b>${cov<n?`<small>${esc(t.days(cov))}</small>`:""}</td></tr>`;
  }).join("")+`<tr><td>${esc(t.combined)}</td><td></td>${days.map(d=>`<td>${fmt(d.med)}</td>`).join("")}<td>${tot.n?fmt(tot.med):"–"}</td></tr></tbody>`;
  renderEns();
 }
@@ -425,7 +438,7 @@ function renderEns(){
  const R=st.R,t=T();if(!R)return;
  $("#seg").innerHTML=TH.map(x=>`<button type="button" data-th="${x}" aria-pressed="${x===st.th}">${esc(t.th(x))}</button>`).join("");
  const head=`<thead><tr><th>${esc(t.thEns)}</th>${R.days.map(d=>`<th>${esc(dayLbl(d.t))}</th>`).join("")}<th>${esc(t.thCum)}</th></tr></thead>`;
- const rows=R.ens.filter(e=>e.members).map(e=>`<tr><td>${nameBtn(e.n,(st.lang==="he"?e.dhe:e.dfr)+" "+t.weightLine(num(e.w)))}<small>${esc(t.members(e.members))}</small></td>${e.byDay.map(s=>{if(!s)return"<td>–</td>";const p=share(s,st.th);return `<td style="${tint(p*.85)}">${pct(p)}<small>${fmt(qt(s,.5))}</small></td>`}).join("")}<td>${e.tot.length?`<b>${fmt(qt(e.tot,.5))}</b><small>${esc(t.cumR(fmt(qt(e.tot,.1)),fmt(qt(e.tot,.9))))}${e.cov<R.days.length?esc(", "+t.days(e.cov)):""}</small>`:"–"}</td></tr>`).join("");
+ const rows=R.ens.filter(e=>e.members).map(e=>`<tr><td>${nameBtn(e.n,(st.lang==="he"?e.dhe:e.dfr)+" "+t.weightLine(num(e.w))+(R.cal?" "+t.corrLine(num(e.c)):""))}<small>${esc(t.members(e.members))}</small></td>${e.byDay.map(s=>{if(!s)return"<td>–</td>";const p=share(s,st.th);return `<td style="${tint(p*.85)}">${pct(p)}<small>${fmt(qt(s,.5))}</small></td>`}).join("")}<td>${e.tot.length?`<b>${fmt(qt(e.tot,.5))}</b><small>${esc(t.cumR(fmt(qt(e.tot,.1)),fmt(qt(e.tot,.9))))}${e.cov<R.days.length?esc(", "+t.days(e.cov)):""}</small>`:"–"}</td></tr>`).join("");
  $("#ens").innerHTML=head+"<tbody>"+rows+`<tr><td>${esc(t.mean)}</td>${R.days.map(d=>`<td>${pct(d.pr[st.th])}</td>`).join("")}<td></td></tr></tbody>`;
 }
 
@@ -462,7 +475,7 @@ async function load(){
   st.W=W;renderWear();
   S.textContent=T().loadEns;
   const ens=await getEns(p,st.days,det.time);if(my!==seq)return;
-  st.R={det,ens,at:new Date(),...compute(det,ens)};render();setMeta();
+  st.R={det,ens,at:new Date(),cal:inZone(p),...compute(det,ens)};render();setMeta();
   S.textContent="";
  }catch(e){if(my!==seq)return;S.className="err";S.textContent=T().err(e.message||T().net)}
 }
