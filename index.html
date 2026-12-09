@@ -205,7 +205,7 @@ const L={
   kTot:(n,x,y)=>`total prévu sur ${n} jours, de ${x} à ${y} mm selon les modèles`,kEp:"épisode principal",
   kWet:(d,p)=>`jour le plus arrosé : ${d}${p?`, ${p} de chance d'avoir 10 mm ou plus`:""}`,
   agree:{bon:"Modèles d'accord",moyen:"Accord moyen",faible:"Modèles en désaccord"},
-  kAgree:(k,n)=>`${k} modèles sur ${n} proches de la prévision combinée`,
+  kAgree:(k,n)=>`${k} modèle${k>1?"s":""} sur ${n} proche${k>1?"s":""} de la prévision combinée`,
   tip:(x,y,n)=>`${x} à ${y} mm selon ${n} modèles`,gust:g=>`rafales ${g}`,
   lg1:"Chiffre : pluie prévue en mm (bleu plus foncé : 5 mm ou plus probable)",lg2:"Trait : écart entre les modèles",lg3:"% : chance de pluie",
   wearH:"Comment s'habiller",today:"Aujourd'hui",tomorrow:"Demain",slots:["Matin","Midi","Soir"],hours:["7 h à 9 h","12 h à 14 h","18 h à 20 h"],
