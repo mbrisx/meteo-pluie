@@ -14,7 +14,8 @@ colors:
   icon-cloth: "color-mix(in srgb, var(--rain) 16%, transparent)"
   icon-rain: "color-mix(in srgb, var(--rain) 34%, transparent)"
   icon-warm: "color-mix(in srgb, #d4572a 22%, transparent)"
-  icon-sun: "color-mix(in srgb, #e8a317 34%, transparent)"
+  icon-sun: "light-dark(color-mix(in srgb, #e8a317 34%, transparent), color-mix(in srgb, #e8a317 62%, transparent))"
+  icon-cloud: "color-mix(in srgb, var(--mute) 24%, transparent)"
   error: "#c0392b"
 typography:
   display:
@@ -142,7 +143,8 @@ Chaque couleur est définie en `light-dark()`, et le thème suit le système. `:
   - vêtements : `--icf`, bleu à 16 % ;
   - pluie : `--icr`, bleu à 34 % ;
   - accessoires chauds : `--icw`, terracotta ;
-  - soleil : `--ics`, jaune.
+  - soleil : `--ics`, jaune, plus soutenu en mode sombre ;
+  - nuages : `--icc`, gris.
 
   Le trait reste toujours `currentColor`.
 
@@ -210,8 +212,12 @@ Le champ de recherche fait 46 px de haut, avec un fond `panel2`, un rayon de 12 
 ### Pluviomètre (signature)
 - **Le tube :** une colonne par jour (`.g`) avec un tube de 38 × 150 px. Le remplissage `.fill` a une hauteur proportionnelle à la prévision combinée, et la barre `.rng` en `deep` montre la fourchette probable (moitié centrale pondérée des modèles). L'échelle suit le haut de cette fourchette, pas le modèle le plus arrosé.
 - **Titre :** « Jour par jour », pour séparer les valeurs quotidiennes des totaux affichés plus haut.
-- **Autour du tube :** au-dessus, le cumul en mm ; au-dessous, la probabilité en `rain`, puis la température en `dry`.
+- **Autour du tube :** en tête, le jour, la date (jj/mm) et l'icône du ciel ; puis le cumul en mm ; au-dessous, la probabilité en `rain`, puis la température en `dry`.
 - **Aujourd'hui :** la colonne du jour (`.now`) a un fond `panel2`.
+
+### Icônes du ciel
+- **Sprite :** cinq symboles `w-*` : sun, partly, cloud, drizzle, rain. Même grille de 48 et même trait de 2 px que les vêtements. Dans `w-partly`, le soleil est découpé par un masque (`#w-mask`) pour passer derrière le nuage sans transparence.
+- **Affichage :** 32 px en tête de chaque colonne de pluviomètre, sous le jour (« mer. ») et la date (« 16/12 »), avec un libellé accessible (« Éclaircies », « Petite pluie »...).
 
 ### Icônes de vêtements
 - **Sprite :** un sprite SVG de symboles `i-*` : tshirt, shorts, cardigan, sweater, jacket, coat, beanie, scarf, gloves, umbrella, boots, wind, cap, glasses, sunscreen.

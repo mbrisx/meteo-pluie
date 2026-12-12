@@ -31,6 +31,7 @@ Référence pour toute modification du calcul de la prévision (`index.html` : `
 - **Probabilité (seuil S)** : pour chaque ensemble, la part des membres qui donnent au moins S mm dans la journée, puis la moyenne de ces parts pondérée par le poids. Les seuils sont dans `TH` : 1, 5, 10 et 20 mm.
 - **Jour de pluie (épisode)** : un jour où la probabilité d'au moins 1 mm atteint 50 %. Sans ensemble disponible, c'est un jour où la prévision combinée atteint au moins 1 mm.
 - **Épisode** : une suite de jours de pluie consécutifs. Le verdict décrit l'épisode le plus arrosé.
+- **Ciel du jour** (`sky`) : l'icône de chaque colonne. Pluie si la prévision combinée atteint 1 mm ou si la chance d'au moins 1 mm atteint 50 % : « pluie » dès 5 mm, « petite pluie » en dessous. Sinon, la médiane pondérée de `cloud_cover_mean` des modèles décide : moins de 30 % ensoleillé, moins de 70 % éclaircies, au-delà nuageux.
 - **Accord** : la part du poids des modèles dont le cumul sur l'épisode reste à une tolérance près de la médiane. La tolérance vaut le plus grand de deux nombres : 50 % de la médiane, ou 2 mm.
   - 70 % ou plus : bon.
   - 40 % ou plus : moyen.

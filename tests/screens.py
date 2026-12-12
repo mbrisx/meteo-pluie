@@ -30,6 +30,9 @@ DET_P = {
 }
 
 
+CC = [15, 85, 50, 10, 60, 95, 25, 40, 75, 5, 20, 55, 90, 30]
+
+
 def det_json(n):
     daily = {"time": DAYS[:n]}
     for m, p in DET_P.items():
@@ -38,6 +41,7 @@ def det_json(n):
         daily["temperature_2m_max_" + m] = [None if v is None else 14 + random.random() * 3 for v in p]
         daily["temperature_2m_min_" + m] = [None if v is None else 8 + random.random() * 3 for v in p]
         daily["wind_gusts_10m_max_" + m] = [None if v is None else 30 + random.random() * 30 for v in p]
+        daily["cloud_cover_mean_" + m] = [None if v is None else CC[i] for i, v in enumerate(p)]
     return {"elevation": 579, "daily": daily}
 
 
