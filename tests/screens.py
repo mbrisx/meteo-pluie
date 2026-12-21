@@ -70,7 +70,10 @@ WEAR = {"utc_offset_seconds": 7200, "hourly": {
     "precipitation_probability": [70 if 6 <= int(t[11:13]) <= 12 else 10 for t in WT],
     "precipitation": [0.4 if 6 <= int(t[11:13]) <= 10 else 0 for t in WT],
     "wind_gusts_10m": [50 if int(t[11:13]) >= 17 else 25 for t in WT],
-    "cloud_cover": [30] * 48, "uv_index": [7 if 11 <= int(t[11:13]) <= 14 else 0 for t in WT]}}
+    "cloud_cover": [10 if int(t[11:13]) < 12 else 60 for t in WT],
+    "uv_index": [7 if 11 <= int(t[11:13]) <= 14 else 0 for t in WT],
+    "is_day": [1 if 6 <= int(t[11:13]) < 17 else 0 for t in WT]},
+    "current": {"temperature_2m": 12.4, "apparent_temperature": 9.8, "is_day": 1}}
 
 OBS = {"station": {"id": 77, "name": "ROSH ZURIM", "km": 12.1}, "days": {}, "today": 3.6,
        "yesterday": 21.4, "week": 142.3, "last": "x"}

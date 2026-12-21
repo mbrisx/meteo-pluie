@@ -117,11 +117,15 @@ components:
 
 **Ordre de la page :**
 1. le lieu en titre ;
-2. le verdict ;
-3. les chiffres clés et la mesure IMS ;
-4. les pluviomètres, qui défilent au doigt ;
-5. « Comment s'habiller », en onglets ;
-6. le détail par modèle, replié.
+2. maintenant : icône, température, ressenti, une phrase sur la pluie des prochaines heures, puis les 24 prochaines heures ;
+3. l'horizon (« Prévision sur 7 / 10 / 14 jours ») ;
+4. le verdict ;
+5. les chiffres clés et la mesure IMS ;
+6. les pluviomètres, qui défilent au doigt ;
+7. « Comment s'habiller », en onglets ;
+8. le détail par modèle, replié.
+
+La température vient avant la pluie, à chaque niveau : dans le bloc « maintenant », dans chaque heure et dans chaque jour.
 
 ## Colors
 
@@ -212,11 +216,16 @@ Le champ de recherche fait 46 px de haut, avec un fond `panel2`, un rayon de 12 
 ### Pluviomètre (signature)
 - **Le tube :** une colonne par jour (`.g`) avec un tube de 38 × 150 px. Le remplissage `.fill` a une hauteur proportionnelle à la prévision combinée, et la barre `.rng` en `deep` montre la fourchette probable (moitié centrale pondérée des modèles). L'échelle suit le haut de cette fourchette, pas le modèle le plus arrosé.
 - **Titre :** « Jour par jour », pour séparer les valeurs quotidiennes des totaux affichés plus haut.
-- **Autour du tube :** en tête, le jour, la date (jj/mm) et l'icône du ciel ; puis le cumul en mm ; au-dessous, la probabilité en `rain`, puis la température en `dry`.
+- **Autour du tube :** en tête, le jour, la date (jj/mm), l'icône du ciel et les températures (max en gras, min en `mute`) ; puis le cumul en mm ; au-dessous, la probabilité en `rain`.
 - **Aujourd'hui :** la colonne du jour (`.now`) a un fond `panel2`.
 
+### Maintenant et 24 prochaines heures
+- **Bloc « maintenant » (`.nowrow`) :** icône de 60 px, température en grand (44 à 60 px, 600), puis l'état du ciel, le ressenti et le max / min du jour.
+- **Phrase (`.nowtxt`) :** pluie en cours et jusqu'à quand, heure de la prochaine pluie, ou « pas de pluie » sur 24 h.
+- **Bande horaire (`.hours`) :** 24 colonnes de 52 px qui défilent comme les pluviomètres. Chaque heure : l'heure (« 14 h », « 14:00 » en hébreu, le jour à minuit), l'icône de 28 px, la température, la pluie en mm en `rain` si elle atteint 0,1, la chance en `mute` si elle atteint 20 %. L'heure courante a un fond `panel2`.
+
 ### Icônes du ciel
-- **Sprite :** cinq symboles `w-*` : sun, partly, cloud, drizzle, rain. Même grille de 48 et même trait de 2 px que les vêtements. Dans `w-partly`, le soleil est découpé par un masque (`#w-mask`) pour passer derrière le nuage sans transparence.
+- **Sprite :** sept symboles `w-*` : sun, partly, cloud, drizzle, rain, et pour la nuit moon et night (lune derrière un nuage). Même grille de 48 et même trait de 2 px que les vêtements. Dans `w-partly`, le soleil est découpé par un masque (`#w-mask`) pour passer derrière le nuage sans transparence.
 - **Affichage :** 32 px en tête de chaque colonne de pluviomètre, sous le jour (« mer. ») et la date (« 16/12 »), avec un libellé accessible (« Éclaircies », « Petite pluie »...).
 
 ### Icônes de vêtements

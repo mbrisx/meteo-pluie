@@ -25,14 +25,17 @@ Référence pour toute modification du calcul de la prévision (`index.html` : `
 - **Ensemble** : un jeu de variantes d'un même modèle (`ENS`). Chaque ensemble est rattaché à un modèle déterministe par `d`, et reprend le poids et le facteur local de ce modèle.
 - **Poids** : l'importance d'un modèle dans la prévision combinée, entre 0,5 et 3, inscrite dans `calib.json`. Si le fichier manque, le site utilise `DEFW`.
 - **Facteur local** : le multiplicateur appliqué à un modèle en un lieu (pluie mesurée / pluie prévue). Il est calculé par station, puis interpolé par `calStation`.
-- **Prévision combinée** : la médiane pondérée (par le poids) des cumuls des modèles corrigés.
+- **Prévision combinée** : pour chaque jour, la médiane pondérée (par le poids) des cumuls des modèles corrigés.
+- **Totaux** (`span`) : le total sur N jours et le cumul de l'épisode sont l'addition des prévisions combinées des jours concernés, pour que les chiffres affichés s'additionnent. Jusqu'au 21 décembre 2026, le total était la médiane des cumuls des seuls modèles couvrant toute la période : il pouvait baisser en passant de 7 à 10 jours, parce que ICON, UKMO et Météo-France sortaient du calcul.
 - **Fourchette probable** : les quantiles pondérés 25 % et 75 % des modèles corrigés, c'est-à-dire la moitié centrale des modèles selon leur poids (`wq`). Elle est affichée dans le verdict (« plutôt entre X et Y mm »), le total et le trait des pluviomètres. Un modèle isolé ne l'étire pas, alors que le minimum et le maximum le faisaient : le 9 décembre 2026, JMA prévoyait seul 69 mm contre 2,6 à 22 mm pour les autres. Le minimum et le maximum restent dans l'infobulle des pluviomètres et dans le tableau par modèle.
-- **Échéance lointaine** : si l'épisode commence dans 4 jours ou plus, le verdict précise que les quantités peuvent encore beaucoup changer.
+- **Fourchette d'un total** : les quantiles pondérés 25 % et 75 % des cumuls de chaque modèle. Un jour qu'un modèle ne couvre pas prend la prévision combinée de ce jour. La fourchette est élargie si besoin pour contenir le total.
+- **Échéance lointaine** : si l'épisode commence dans 4 jours ou plus, le verdict précise que les quantités peuvent encore beaucoup changer. La phrase ne donne pas de nombre de jours, pour ne pas le confondre avec l'horizon (7, 10 ou 14 jours).
+- **24 prochaines heures** (`renderNear`) : températures, ciel et pluie heure par heure du modèle par défaut d'Open-Meteo (`best_match`). La pluie horaire de chaque jour est multipliée par (prévision combinée du jour / pluie horaire du jour), avec un facteur borné à [0,25 ; 4], pour que les heures concordent avec la colonne du jour et profitent du calage local. Une heure est pluvieuse à partir de 0,2 mm ou 50 % de chance. La nuit (`is_day` = 0), le soleil devient une lune.
 - **Probabilité (seuil S)** : pour chaque ensemble, la part des membres qui donnent au moins S mm dans la journée, puis la moyenne de ces parts pondérée par le poids. Les seuils sont dans `TH` : 1, 5, 10 et 20 mm.
 - **Jour de pluie (épisode)** : un jour où la probabilité d'au moins 1 mm atteint 50 %. Sans ensemble disponible, c'est un jour où la prévision combinée atteint au moins 1 mm.
 - **Épisode** : une suite de jours de pluie consécutifs. Le verdict décrit l'épisode le plus arrosé.
 - **Ciel du jour** (`sky`) : l'icône de chaque colonne. Pluie si la prévision combinée atteint 1 mm ou si la chance d'au moins 1 mm atteint 50 % : « pluie » dès 5 mm, « petite pluie » en dessous. Sinon, la médiane pondérée de `cloud_cover_mean` des modèles décide : moins de 30 % ensoleillé, moins de 70 % éclaircies, au-delà nuageux.
-- **Accord** : la part du poids des modèles dont le cumul sur l'épisode reste à une tolérance près de la médiane. La tolérance vaut le plus grand de deux nombres : 50 % de la médiane, ou 2 mm.
+- **Accord** : la part du poids des modèles couvrant tout l'épisode dont le cumul reste à une tolérance près du cumul combiné. La tolérance vaut le plus grand de deux nombres : 50 % de la médiane, ou 2 mm.
   - 70 % ou plus : bon.
   - 40 % ou plus : moyen.
   - En dessous : faible.
