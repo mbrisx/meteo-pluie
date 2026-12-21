@@ -157,7 +157,7 @@ Chaque couleur est définie en `light-dark()`, et le thème suit le système. `:
 Une seule police, **Rubik** : elle couvre le latin et l'hébreu, avec les graisses 400, 500, 600 et 700. Les chiffres utilisent toujours `font-variant-numeric: tabular-nums`.
 
 ### Hierarchy
-- **display** : le titre « Pluie à [lieu] ». Le lieu est un bouton bleu qui ouvre le sélecteur.
+- **display** : le titre « Météo à [lieu] » (« מזג האוויר ב[lieu] »). Le lieu est un bouton bleu qui ouvre le sélecteur.
 - **verdict** : une phrase de 46 caractères au plus par ligne, avec `text-wrap: pretty`.
 - **kpi** : les chiffres clés.
 - **h2** : les titres de section.

@@ -83,7 +83,7 @@ svg.ui{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;strok
 .g .d{font-weight:600;font-size:14px;white-space:nowrap}
 .g .dt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .g .tp{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;margin-bottom:4px}.g .tp b{color:var(--ink);font-weight:600;font-size:14px}
-.hz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 14px}.hz>span:first-child{font-weight:500}
+.hz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 14px}.hzl{display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
 .near{padding-top:0}
 .nowrow{display:flex;align-items:center;gap:12px;margin-top:4px}
 .nowrow .wxl{width:60px;height:60px;flex:none;color:var(--ink)}
@@ -210,7 +210,7 @@ footer a{color:var(--rain);text-underline-offset:3px}
    <button id="refresh" class="iconbtn" type="button" data-al="refresh" aria-label="Actualiser"><svg class="ui"><use href="#u-refresh"/></svg></button>
   </div>
  </div>
- <h1><span id="h1a">Pluie à </span><button id="placeBtn" class="place" type="button" aria-haspopup="dialog"><span id="placeName">Kfar Eldad</span><svg class="ui"><use href="#u-chev"/></svg></button></h1>
+ <h1><span id="h1a">Météo à </span><button id="placeBtn" class="place" type="button" aria-haspopup="dialog"><span id="placeName">Kfar Eldad</span><svg class="ui"><use href="#u-chev"/></svg></button></h1>
  <div id="status" role="status">Chargement des modèles…</div>
 </header>
 
@@ -222,7 +222,7 @@ footer a{color:var(--rain);text-underline-offset:3px}
 </section>
 
 <section class="band" style="padding-top:2px">
- <div class="hz"><span id="hzL">Prévision sur</span><div class="seg" id="daysSeg" role="group" data-al="aDays" aria-label="Horizon"></div><span data-info="horizon"></span></div>
+ <div class="hz"><span class="hzl"><span id="hzL">Prévision sur</span><span data-info="horizon"></span></span><div class="seg" id="daysSeg" role="group" data-al="aDays" aria-label="Horizon"></div></div>
  <p class="verdict" id="verdict"></p>
  <p class="note" id="calib"></p>
  <div class="kpis" id="kpis"></div>
@@ -302,10 +302,10 @@ const CITY=Object.fromEntries(REG.flatMap(r=>r[1]).map(([k,fr,he,lat,lon])=>[k,{
 const OLDID=["kfar-eldad","jerusalem","alon-shvut","tel-aviv"];
 const TH=[1,5,10,20],SLOTS=[[7,8,9],[12,13,14],[18,19,20]];
 const HEDAYS=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
-const heB=n=>/^[֐-׿]/.test(n)?"גשם ב":"גשם ב־";
+const heB=n=>/^[֐-׿]/.test(n)?"מזג האוויר ב":"מזג האוויר ב־";
 const L={
  fr:{loc:"fr-FR",dir:"ltr",other:"עברית",otherLang:"he",
-  h1a:()=>"Pluie à ",title:n=>`Pluie à ${n}`,sub:"Comparaison des modèles météo",
+  h1a:()=>"Météo à ",title:n=>`Météo à ${n}`,sub:"Comparaison des modèles météo",
   meta:(m,tm)=>`${m} modèles combinés · mis à jour à ${tm}`,
   dshort:n=>`${n} jours`,hzL:"Prévision sur",refresh:"Actualiser",aDays:"Horizon de prévision",aSeg:"Seuil de pluie",close:"Fermer",infoAria:"Explication",
   pickTitle:"Choisir un lieu",geo:"Utiliser ma position",myPos:"Ma position",geoErr:"Position indisponible : choisis une ville.",q:"Chercher une ville",search:"Chercher",
@@ -342,7 +342,7 @@ const L={
   f2:"Les modèles en accès libre découpent le pays en carrés de 7 à 55 km, ce qui lisse les contrastes entre collines, plaine et désert.",
   f4:"Poids et corrections calculés à partir des mesures du Service météorologique israélien (IMS). L'IMS n'est pas responsable de ce site ni de ces prévisions.",
   f3a:"Données",f3b:" (CC BY 4.0) : ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, IMS.",
-  pct:p=>`${p} %`,day:d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}),wd:d=>d.toLocaleDateString("fr-FR",{weekday:"short"}),nearH:"Prochaines 24 heures",nowH:"Maint.",hh:x=>`${x} h`,feels:"Ressenti",todayMx:"Aujourd'hui",tmrw:"demain ",noRain:"Pas de pluie prévue dans les 24 prochaines heures.",rainAt:(d,x,p)=>`Pluie probable ${d}vers ${x} h (${p}).`,rainUntil:(d,x)=>`Il pleut, jusque vers ${x} h${d?" "+d.trim():""}.`,rainAll:"Pluie pendant les 24 prochaines heures.",sky:{sun:"Ensoleillé",partly:"Éclaircies",cloud:"Nuageux",drizzle:"Petite pluie",rain:"Pluie",moon:"Nuit claire",night:"Nuit nuageuse"},
+  pct:p=>`${p} %`,day:d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}),wd:d=>d.toLocaleDateString("fr-FR",{weekday:"short"}),nearH:"Prochaines 24 heures",nowH:"Maint.",hh:x=>`${x} h`,feels:"Ressenti",todayMx:"Aujourd'hui",tmrw:"demain ",noRain:"Pas de pluie prévue dans les 24 prochaines heures.",rainAt:(d,x,p)=>`Pluie probable ${d}vers ${x} h (${p}).`,rainNow:p=>`Pluie probable dans l'heure (${p}).`,rainUntil:(d,x)=>`Il pleut, jusque vers ${x} h${d?" "+d.trim():""}.`,rainAll:"Pluie pendant les 24 prochaines heures.",sky:{sun:"Ensoleillé",partly:"Éclaircies",cloud:"Nuageux",drizzle:"Petite pluie",rain:"Pluie",moon:"Nuit claire",night:"Nuit nuageuse"},
   info:{
    combined:["Prévision combinée","On prend la pluie prévue par chaque modèle, en donnant plus de poids à ceux qui ont le mieux prévu la pluie mesurée en Israël (voir le détail par modèle), puis on garde la valeur du milieu. Un modèle isolé, très sec ou très arrosé, ne fait donc pas basculer le résultat."],
    agree:["Accord des modèles","On regarde quelle part des modèles, selon leur poids, reste proche de la prévision combinée sur l'épisode. D'accord : la plupart donnent à peu près la même quantité. En désaccord : la pluie est probable, mais sa quantité varie beaucoup d'un modèle à l'autre."],
@@ -393,7 +393,7 @@ const L={
   f2:"המודלים הפתוחים מחלקים את הארץ למשבצות של 7 עד 55 ק״מ, וכך מחליקים את ההבדלים בין הרים, מישור ומדבר.",
   f4:"המשקלים והתיקונים חושבו מנתוני השירות המטאורולוגי. השירות המטאורולוגי אינו אחראי לאתר זה ולתחזיות שבו.",
   f3a:"נתונים:",f3b:" (CC BY 4.0): ECMWF, NOAA, DWD, Météo-France, Met Office, ECCC, JMA, השירות המטאורולוגי.",
-  pct:p=>`${p}%`,day:d=>`${HEDAYS[d.getDay()]} ${d.getDate()}`,wd:d=>`יום ${HEDAYS[d.getDay()]}`,nearH:"24 השעות הקרובות",nowH:"עכשיו",hh:x=>`${String(x).padStart(2,"0")}:00`,feels:"מרגיש כמו",todayMx:"היום",tmrw:"מחר ",noRain:"לא צפוי גשם ב־24 השעות הקרובות.",rainAt:(d,x,p)=>`צפוי גשם ${d}בסביבות ${String(x).padStart(2,"0")}:00 (${p}).`,rainUntil:(d,x)=>`יורד גשם, עד בערך ${String(x).padStart(2,"0")}:00${d?" "+d.trim():""}.`,rainAll:"גשם במשך 24 השעות הקרובות.",sky:{sun:"שמשי",partly:"מעונן חלקית",cloud:"מעונן",drizzle:"גשם קל",rain:"גשם",moon:"לילה בהיר",night:"לילה מעונן"},
+  pct:p=>`${p}%`,day:d=>`${HEDAYS[d.getDay()]} ${d.getDate()}`,wd:d=>`יום ${HEDAYS[d.getDay()]}`,nearH:"24 השעות הקרובות",nowH:"עכשיו",hh:x=>`${String(x).padStart(2,"0")}:00`,feels:"מרגיש כמו",todayMx:"היום",tmrw:"מחר ",noRain:"לא צפוי גשם ב־24 השעות הקרובות.",rainAt:(d,x,p)=>`צפוי גשם ${d}בסביבות ${String(x).padStart(2,"0")}:00 (${p}).`,rainNow:p=>`צפוי גשם בשעה הקרובה (${p}).`,rainUntil:(d,x)=>`יורד גשם, עד בערך ${String(x).padStart(2,"0")}:00${d?" "+d.trim():""}.`,rainAll:"גשם במשך 24 השעות הקרובות.",sky:{sun:"שמשי",partly:"מעונן חלקית",cloud:"מעונן",drizzle:"גשם קל",rain:"גשם",moon:"לילה בהיר",night:"לילה מעונן"},
   info:{
    combined:["תחזית משולבת","לוקחים את כמות הגשם שכל מודל צופה, נותנים משקל גבוה יותר למודלים שחזו הכי טוב את הגשם שנמדד בישראל (ראו בפרטים לפי מודל), ובוחרים את הערך האמצעי. כך מודל בודד, יבש מאוד או גשום מאוד, לא מטה את התוצאה."],
    agree:["הסכמה בין המודלים","בודקים איזה חלק מהמודלים, לפי המשקל שלהם, קרוב לתחזית המשולבת באירוע. מסכימים: רובם נותנים בערך אותה כמות. חלוקים: הגשם סביר, אבל הכמות משתנה מאוד בין המודלים."],
@@ -621,10 +621,11 @@ function renderNear(){
  const wet=i=>mm(i)>=.2||pp(i)>=50,day=i=>h.time[i].slice(0,10)===h.time[i0].slice(0,10)?"":t.tmrw;
  let s;
  if(mm(i0)>=.1){const j=idx.find(i=>i>i0&&!wet(i));s=j==null?t.rainAll:t.rainUntil(day(j),hr(j))}
- else{const j=idx.find(wet);s=j==null?t.noRain:t.rainAt(day(j),hr(j),pct(pp(j)/100))}
+ else{const j=idx.find(wet);s=j==null?t.noRain:j===i0?t.rainNow(pct(pp(j)/100)):t.rainAt(day(j),hr(j),pct(pp(j)/100))}
  $("#nowtxt").textContent=s;
+ const anyM=idx.some(i=>mm(i)>=.1),anyP=idx.some(i=>pp(i)>=20);
  $("#hours").innerHTML=idx.map(i=>{const m=mm(i),p=pp(i),mid=hr(i)===0;
-  return `<div class="hr${i===i0?" now":""}"><span class="hh${mid?" mid":""}">${esc(i===i0?t.nowH:mid?t.wd(new Date(h.time[i].slice(0,10)+"T12:00:00")):t.hh(hr(i)))}</span>${ic(kOf(i),"wx")}<span class="tt"><bdi dir="ltr">${Math.round(h.temperature_2m[i])}°</bdi></span><span class="rm">${m>=.1?fmt(m):""}</span><span class="rp">${p>=20?pct(p/100):""}</span></div>`}).join("");
+  return `<div class="hr${i===i0?" now":""}"><span class="hh${mid?" mid":""}">${esc(i===i0?t.nowH:mid?t.wd(new Date(h.time[i].slice(0,10)+"T12:00:00")):t.hh(hr(i)))}</span>${ic(kOf(i),"wx")}<span class="tt"><bdi dir="ltr">${Math.round(h.temperature_2m[i])}°</bdi></span>${anyM?`<span class="rm">${m>=.1?fmt(m):""}</span>`:""}${anyP?`<span class="rp">${p>=20?pct(p/100):""}</span>`:""}</div>`}).join("");
 }
 
 function renderObs(){
